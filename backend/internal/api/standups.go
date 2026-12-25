@@ -223,7 +223,7 @@ func (s *Server) HandleUpdateStandup(w http.ResponseWriter, r *http.Request) {
 
 	var standup models.Standup
 	if err := s.DB.Where("id = ? AND manager_id = ?", payload.ID, managerID).First(&standup).Error; err != nil {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		http.Error(w, "Not found, or not yours to change", http.StatusForbidden)
 		return
 	}
 	if payload.ReportChannelID != "" && !s.requireChannelInGuild(w, payload.ReportChannelID, standup.GuildID) {
@@ -261,7 +261,7 @@ func (s *Server) HandleDeleteStandup(w http.ResponseWriter, r *http.Request) {
 	if err := s.DB.Where("id = ? AND manager_id = ?", standupID, managerID).
 		First(&models.Standup{}).Error; err != nil {
 
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		http.Error(w, "Not found, or not yours to change", http.StatusForbidden)
 		return
 	}
 
@@ -492,7 +492,7 @@ func (s *Server) HandleGetStandupStats(w http.ResponseWriter, r *http.Request) {
 	var standup models.Standup
 	if err := s.DB.Preload("Participants").Where("id = ? AND manager_id = ?",
 		standupID, managerID).First(&standup).Error; err != nil {
-		http.Error(w, "Unauthorized or not found", http.StatusUnauthorized)
+		http.Error(w, "Only the standup's creator can see its analytics", http.StatusForbidden)
 		return
 	}
 

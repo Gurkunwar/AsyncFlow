@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/Gurkunwar/asyncflow/internal/models"
 )
@@ -46,6 +47,11 @@ func (s *Server) HandleUpdateUserSettings(w http.ResponseWriter, r *http.Request
 
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		http.Error(w, "Invalid payload", http.StatusBadRequest)
+		return
+	}
+
+	if _, err := time.LoadLocation(payload.Timezone); err != nil || payload.Timezone == "" {
+		http.Error(w, "Unknown timezone", http.StatusBadRequest)
 		return
 	}
 

@@ -1,6 +1,7 @@
 package services
 
 import (
+	"encoding/csv"
 	"errors"
 	"fmt"
 	"log"
@@ -248,24 +249,28 @@ func (s *PollService) GenerateCSVExport(pollID uint) (string, error) {
 		return "", errors.New("database query failed for csv export")
 	}
 
-	var csvBuilder strings.Builder
-	csvBuilder.WriteString("Option, Discord User ID, Username\n")
-
+	var out strings.Builder
+	w := csv.NewWriter(&out)
+	w.Write([]string{"Option", "Discord User ID", "Username"})
 	if len(results) == 0 {
-		csvBuilder.WriteString("No votes recorded yet.,NONE,NONE\n")
-		return csvBuilder.String(), nil
+		w.Write([]string{"No votes recorded yet.", "NONE", "NONE"})
 	}
-
 	for _, row := range results {
-		optionText := strings.ReplaceAll(row.Label, ",", ";")
-
 		name := row.Username
 		if name == "" {
 			name = "Unknown User"
 		}
-
-		csvBuilder.WriteString(fmt.Sprintf("%s,%s,%s\n", optionText, row.UserID, name))
+		w.Write([]string{plainCell(row.Label), row.UserID, plainCell(name)})
 	}
+	w.Flush()
 
-	return csvBuilder.String(), nil
+	return out.String(), w.Error()
+}
+
+// plainCell stops a spreadsheet from running member-typed text as a formula.
+func plainCell(text string) string {
+	if strings.IndexAny(text, "=+-@\t\r") == 0 {
+		return "'" + text
+	}
+	return text
 }

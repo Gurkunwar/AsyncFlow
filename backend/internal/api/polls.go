@@ -236,7 +236,7 @@ func (s *Server) HandleDeleteWebPoll(w http.ResponseWriter, r *http.Request) {
 
 	var poll models.Poll
 	if err := s.DB.Where("id = ? AND creator_id = ?", pollID, managerID).First(&poll).Error; err != nil {
-		http.Error(w, "Poll not found or unauthorized", http.StatusUnauthorized)
+		http.Error(w, "Poll not found, or not yours to change", http.StatusForbidden)
 		return
 	}
 
@@ -267,7 +267,7 @@ func (s *Server) HandleEndWebPoll(w http.ResponseWriter, r *http.Request) {
 
 	var poll models.Poll
 	if err := s.DB.Where("id = ? AND creator_id = ?", req.PollID, managerID).First(&poll).Error; err != nil {
-		w.WriteHeader(http.StatusUnauthorized)
+		w.WriteHeader(http.StatusForbidden)
 		json.NewEncoder(w).Encode(map[string]string{"error": "Poll not found or unauthorized"})
 		return
 	}
@@ -304,7 +304,7 @@ func (s *Server) HandleExportWebPoll(w http.ResponseWriter, r *http.Request) {
 
 	var poll models.Poll
 	if err := s.DB.Where("id = ? AND creator_id = ?", parsedPollID, managerID).First(&poll).Error; err != nil {
-		http.Error(w, "Poll not found or unauthorized", http.StatusUnauthorized)
+		http.Error(w, "Poll not found, or not yours to change", http.StatusForbidden)
 		return
 	}
 

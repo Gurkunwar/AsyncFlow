@@ -149,17 +149,13 @@ func (s *Server) HandleGetDashboardStats(w http.ResponseWriter, r *http.Request)
 				}
 			}
 
-			if len(blockerText) > 80 {
-				blockerText = blockerText[:77] + "..."
-			}
-
 			stats.Blockers = append(stats.Blockers, dtos.BlockerDTO{
 				ID:        h.ID,
 				UserID:    h.UserID,
 				User:      userName,
 				Avatar:    avatar,
 				Team:      h.Standup.Name,
-				Task:      blockerText,
+				Task:      shorten(blockerText, 80),
 				CreatedAt: h.CreatedAt,
 			})
 		}
@@ -249,4 +245,13 @@ func (s *Server) HandleGetPollStats(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(stats)
+}
+
+// shorten cuts text to max characters, never through the middle of one.
+func shorten(text string, max int) string {
+	runes := []rune(text)
+	if len(runes) <= max {
+		return text
+	}
+	return string(runes[:max-3]) + "..."
 }
