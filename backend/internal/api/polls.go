@@ -196,7 +196,7 @@ func (s *Server) HandleCreateWebPoll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := s.PollService.CreatePoll(
+	poll, err := s.PollService.CreatePoll(
 		payload.GuildID,
 		payload.ChannelID,
 		managerID,
@@ -211,7 +211,7 @@ func (s *Server) HandleCreateWebPoll(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]string{"message": "Poll published successfully!"})
+	json.NewEncoder(w).Encode(map[string]any{"id": poll.ID, "message": "Poll published successfully!"})
 }
 
 func (s *Server) HandleDeleteWebPoll(w http.ResponseWriter, r *http.Request) {
@@ -353,7 +353,7 @@ func (s *Server) HandleGetPollHistory(w http.ResponseWriter, r *http.Request) {
 				if dateVal == "today" {
 					dateVal = time.Now().Format("2006-01-02")
 				}
-				query = query.Where("DATE(poll_votes.created_at) = ?", dateVal)
+				query = query.Where("DATE(poll_votes.created_at)::text = ?", dateVal)
 			} else {
 				query = query.Where("user_profiles.username ILIKE ? OR poll_options.label ILIKE ?",
 					"%"+token+"%", "%"+token+"%")

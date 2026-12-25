@@ -193,7 +193,8 @@ func (s *Server) HandleCreateStandup(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]string{
+	json.NewEncoder(w).Encode(map[string]any{
+		"id":      createdStandup.ID,
 		"message": "Standup created successfully!",
 	})
 }
@@ -317,7 +318,9 @@ func (s *Server) HandleGetStandupHistory(w http.ResponseWriter, r *http.Request)
 				if dateVal == "today" {
 					dateVal = time.Now().Format("2006-01-02")
 				}
-				query = query.Where("DATE(standup_histories.created_at) = ?", dateVal)
+				query = query.Where("standup_histories.date = ?", dateVal)
+			} else if userID, ok := strings.CutPrefix(token, "user:"); ok {
+				query = query.Where("standup_histories.user_id = ?", userID)
 			} else {
 				query = query.Where("user_profiles.username ILIKE ? OR standup_histories.answers::text ILIKE ?",
 					"%"+token+"%", "%"+token+"%")
