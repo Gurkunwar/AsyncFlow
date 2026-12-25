@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/Gurkunwar/asyncflow/internal/bot/utils"
 	"github.com/Gurkunwar/asyncflow/internal/models"
 	"github.com/bwmarrin/discordgo"
 )
@@ -106,6 +107,9 @@ func (s *Server) HandleGetGuildChannels(w http.ResponseWriter, r *http.Request) 
 		http.Error(w, "Missing guild_id parameter", http.StatusBadRequest)
 		return
 	}
+	if !s.requireGuildConfigurer(w, r, guildID) {
+		return
+	}
 
 	channels, err := s.Session.GuildChannels(guildID)
 	if err != nil {
@@ -131,6 +135,10 @@ func (s *Server) HandleGetGuildMembers(w http.ResponseWriter, r *http.Request) {
 	guildID := r.URL.Query().Get("guild_id")
 	if guildID == "" {
 		http.Error(w, "Missing guild_id parameter", http.StatusBadRequest)
+		return
+	}
+	if !utils.IsGuildMember(s.Session, callerID(r), guildID) {
+		forbid(w)
 		return
 	}
 

@@ -106,5 +106,5 @@ func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte(`{"status": "online", "message": "DailyBot API is running gracefully"}`))
+	w.Write([]byte(`{"status": "online", "message": "AsyncFlow API is running gracefully"}`))
 }

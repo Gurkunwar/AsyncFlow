@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/bwmarrin/discordgo"
@@ -44,6 +45,44 @@ func HasAdminPermissions(s *discordgo.Session, userID, channelID string) bool {
         return false
     }
     return perms&discordgo.PermissionAdministrator != 0 || perms&discordgo.PermissionManageGuild != 0
+}
+
+func guildMember(s *discordgo.Session, userID, guildID string) (*discordgo.Member, error) {
+	if member, err := s.State.Member(guildID, userID); err == nil {
+		return member, nil
+	}
+	return s.GuildMember(guildID, userID)
+}
+
+func IsGuildMember(s *discordgo.Session, userID, guildID string) bool {
+	_, err := guildMember(s, userID, guildID)
+	return err == nil
+}
+
+// IsGuildAdmin reports whether the user owns the server or has Administrator or Manage Server in it.
+func IsGuildAdmin(s *discordgo.Session, userID, guildID string) bool {
+	guild, err := s.State.Guild(guildID)
+	if err != nil {
+		// The API serves requests before the gateway has filled the state cache.
+		if guild, err = s.Guild(guildID); err != nil {
+			return false
+		}
+	}
+	if guild.OwnerID == userID {
+		return true
+	}
+
+	member, err := guildMember(s, userID, guildID)
+	if err != nil {
+		return false
+	}
+	var perms int64
+	for _, role := range guild.Roles {
+		if role.ID == guildID || slices.Contains(member.Roles, role.ID) {
+			perms |= role.Permissions
+		}
+	}
+	return perms&(discordgo.PermissionAdministrator|discordgo.PermissionManageGuild) != 0
 }
 
 func FormatLocalTime(dbTimeStr string, userTZ string) string {

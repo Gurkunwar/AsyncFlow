@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/Gurkunwar/asyncflow/internal/bot/utils"
-	"github.com/Gurkunwar/asyncflow/internal/models"
 	"github.com/bwmarrin/discordgo"
 )
 
@@ -69,12 +68,8 @@ func (h *PollHandler) HandlePollAudit(session *discordgo.Session, intr *discordg
 		return
 	}
 
-	options := intr.ApplicationCommandData().Options
-	pollID := options[0].IntValue()
-
-	var poll models.Poll
-	if err := h.DB.First(&poll, pollID).Error; err != nil {
-		utils.RespondWithMessage(session, intr, "❌ Poll not found in your database. Please check the ID.", true)
+	poll, ok := h.fetchGuildPoll(session, intr)
+	if !ok {
 		return
 	}
 

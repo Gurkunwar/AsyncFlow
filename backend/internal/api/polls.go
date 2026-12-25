@@ -131,15 +131,12 @@ func (s *Server) HandleGetManagedPolls(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) HandleGetPoll(w http.ResponseWriter, r *http.Request) {
-	pollID := r.URL.Query().Get("id")
-	if pollID == "" {
-		http.Error(w, "Missing poll id", http.StatusBadRequest)
+	pollID, ok := parseID(w, r.URL.Query().Get("id"))
+	if !ok {
 		return
 	}
-
-	var poll models.Poll
-	if err := s.DB.Preload("Options").First(&poll, pollID).Error; err != nil {
-		http.Error(w, "Poll not found", http.StatusNotFound)
+	poll, ok := s.authorizePoll(w, r, pollID)
+	if !ok {
 		return
 	}
 
@@ -193,7 +190,11 @@ func (s *Server) HandleCreateWebPoll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	managerID := r.Context().Value(UserIDKey).(string)
+	managerID := callerID(r)
+
+	if !s.requireGuildAdmin(w, r, payload.GuildID) || !s.requireChannelInGuild(w, payload.ChannelID, payload.GuildID) {
+		return
+	}
 
 	_, err := s.PollService.CreatePoll(
 		payload.GuildID,
@@ -319,8 +320,13 @@ func (s *Server) HandleExportWebPoll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) HandleGetPollHistory(w http.ResponseWriter, r *http.Request) {
-	pollIDStr := r.URL.Query().Get("poll_id")
-	pollID, _ := strconv.ParseUint(pollIDStr, 10, 32)
+	pollID, ok := parseID(w, r.URL.Query().Get("poll_id"))
+	if !ok {
+		return
+	}
+	if _, ok := s.authorizePoll(w, r, pollID); !ok {
+		return
+	}
 
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	if page < 1 {

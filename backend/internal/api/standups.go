@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Gurkunwar/asyncflow/internal/api/dtos"
+	"github.com/Gurkunwar/asyncflow/internal/bot/utils"
 	"github.com/Gurkunwar/asyncflow/internal/models"
 	"github.com/bwmarrin/discordgo"
 )
@@ -163,7 +164,14 @@ func (s *Server) HandleCreateStandup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	managerID := r.Context().Value(UserIDKey).(string)
+	managerID := callerID(r)
+
+	if !s.requireGuildAdmin(w, r, payload.GuildID) {
+		return
+	}
+	if payload.ReportChannelID != "" && !s.requireChannelInGuild(w, payload.ReportChannelID, payload.GuildID) {
+		return
+	}
 
 	standup := models.Standup{
 		Name:            payload.Name,
@@ -218,6 +226,9 @@ func (s *Server) HandleUpdateStandup(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
+	if payload.ReportChannelID != "" && !s.requireChannelInGuild(w, payload.ReportChannelID, standup.GuildID) {
+		return
+	}
 
 	standup.Name = payload.Name
 	standup.Time = payload.Time
@@ -264,8 +275,13 @@ func (s *Server) HandleDeleteStandup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) HandleGetStandupHistory(w http.ResponseWriter, r *http.Request) {
-	standupIDStr := r.URL.Query().Get("standup_id")
-	standupID, _ := strconv.ParseUint(standupIDStr, 10, 32)
+	standupID, ok := parseID(w, r.URL.Query().Get("standup_id"))
+	if !ok {
+		return
+	}
+	if _, ok := s.authorizeStandup(w, r, standupID); !ok {
+		return
+	}
 
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	if page < 1 {
@@ -371,6 +387,15 @@ func (s *Server) HandleAddStandupMember(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	standup, ok := s.authorizeStandup(w, r, reqBody.StandupID)
+	if !ok {
+		return
+	}
+	if !utils.IsGuildMember(s.Session, reqBody.UserID, standup.GuildID) {
+		http.Error(w, "That user is not in this server", http.StatusBadRequest)
+		return
+	}
+
 	if err := s.StandupService.AddMemberToStandup(reqBody.UserID, reqBody.StandupID); err != nil {
 		http.Error(w, "Database error", http.StatusInternalServerError)
 		return
@@ -395,6 +420,10 @@ func (s *Server) HandleRemoveStandupMember(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	if _, ok := s.authorizeStandup(w, r, reqBody.StandupID); !ok {
+		return
+	}
+
 	if err := s.StandupService.RemoveMemberFromStandup(reqBody.UserID, reqBody.StandupID); err != nil {
 		http.Error(w, "Failed to remove member", http.StatusInternalServerError)
 		return
@@ -405,15 +434,16 @@ func (s *Server) HandleRemoveStandupMember(w http.ResponseWriter, r *http.Reques
 }
 
 func (s *Server) HandleGetStandup(w http.ResponseWriter, r *http.Request) {
-	standupID := r.URL.Query().Get("id")
-	if standupID == "" {
-		http.Error(w, "Missing id", http.StatusBadRequest)
+	standupID, ok := parseID(w, r.URL.Query().Get("id"))
+	if !ok {
 		return
 	}
-
-	var standup models.Standup
-	if err := s.DB.Preload("Participants").First(&standup, standupID).Error; err != nil {
-		http.Error(w, "Standup not found", http.StatusNotFound)
+	standup, ok := s.authorizeStandup(w, r, standupID)
+	if !ok {
+		return
+	}
+	if err := s.DB.Model(standup).Association("Participants").Find(&standup.Participants); err != nil {
+		http.Error(w, "Failed to load members", http.StatusInternalServerError)
 		return
 	}
 

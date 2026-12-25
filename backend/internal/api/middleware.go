@@ -18,9 +18,27 @@ const UserIDKey contextKey = "user_id"
 var clients = make(map[string]*rate.Limiter)
 var mu sync.Mutex
 
+// clientIP trusts CF-Connecting-IP because Render serves every request through Cloudflare, which
+// overwrites it. RemoteAddr is Render's proxy, the same address for all visitors.
+func clientIP(r *http.Request) string {
+	if ip := r.Header.Get("CF-Connecting-IP"); ip != "" {
+		return ip
+	}
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return ip
+}
+
 func getVisitor(ip string) *rate.Limiter {
 	mu.Lock()
 	defer mu.Unlock()
+
+	// shortcut: drops every visitor's budget at 10k addresses, evict by age if traffic gets there
+	if len(clients) >= 10_000 {
+		clear(clients)
+	}
 
 	limiter, exists := clients[ip]
 	if !exists {
@@ -33,12 +51,7 @@ func getVisitor(ip string) *rate.Limiter {
 
 func RateLimitMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ip, _, err := net.SplitHostPort(r.RemoteAddr)
-		if err != nil {
-			ip = r.RemoteAddr
-		}
-
-		limiter := getVisitor(ip)
+		limiter := getVisitor(clientIP(r))
 		if !limiter.Allow() {
 			http.Error(w, "Rate limit exceeded. Please slow down.", http.StatusTooManyRequests)
 			return

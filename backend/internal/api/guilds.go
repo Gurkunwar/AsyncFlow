@@ -11,6 +11,9 @@ func (s *Server) HandleGetGuildRoles(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Missing guild_id parameter", http.StatusBadRequest)
 		return
 	}
+	if !s.requireGuildConfigurer(w, r, guildID) {
+		return
+	}
 
 	roles, err := s.Session.GuildRoles(guildID)
 	if err != nil {
