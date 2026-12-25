@@ -2,9 +2,9 @@ const box = "rounded-xl border border-border bg-surface p-5";
 
 function Wire({ label, both }: { label: string; both?: boolean }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-2 text-[13px] text-muted-foreground lg:flex-col lg:px-1 lg:text-center">
+    <div className="flex items-center justify-center gap-2 text-[13px] text-muted-foreground lg:flex-col lg:px-1 lg:py-2 lg:text-center">
       <span className="lg:max-w-24">{label}</span>
-      <svg viewBox="0 0 64 12" aria-hidden="true" className="h-3 w-16 shrink-0 rotate-90 stroke-muted-foreground lg:rotate-0" fill="none" strokeWidth="1.5">
+      <svg viewBox="0 0 64 12" aria-hidden="true" className="h-3 w-16 shrink-0 rotate-90 stroke-muted-foreground max-lg:-mx-6 max-lg:my-8 lg:rotate-0" fill="none" strokeWidth="1.5">
         <path d="M2 6h60M57 1.5 62 6l-5 4.5" />
         {both && <path d="M7 1.5 2 6l5 4.5" />}
       </svg>

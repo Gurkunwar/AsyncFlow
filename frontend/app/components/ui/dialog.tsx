@@ -91,7 +91,7 @@ export function Dialog({
             <div
               data-modal-panel=""
               tabIndex={-1}
-              className={`pointer-events-auto relative flex max-h-[min(85dvh,760px)] w-full flex-col rounded-2xl bg-card shadow-[0_0_0_1px_var(--border)] outline-none ${className}`}
+              className={`pointer-events-auto relative flex max-h-[min(85dvh,760px)] w-full flex-col rounded-2xl bg-card text-left shadow-[0_0_0_1px_var(--border)] outline-none ${className}`}
               style={{
                 maxWidth: WIDTH[size],
                 opacity: shown ? 1 : 0,
