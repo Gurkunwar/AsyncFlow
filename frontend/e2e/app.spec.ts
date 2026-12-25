@@ -125,7 +125,7 @@ test("lists say when they are empty, filtered out or broken", async ({ page }) =
 });
 
 test("an expired session goes back to login", async ({ page }) => {
-  await page.route(/\/api\//, (route) => route.fulfill({ status: 401, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" } }));
+  await page.route(/\/api\//, (route) => route.fulfill({ status: 401, contentType: "text/plain", body: "Invalid or expired token\n", headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" } }));
   await page.goto("/login");
   await page.evaluate(() => localStorage.setItem("token", "old"));
   await page.goto("/dashboard");

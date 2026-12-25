@@ -1,5 +1,5 @@
 import { type BaseQueryFn, createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
+import type { FetchArgs, FetchBaseQueryError, FetchBaseQueryMeta } from "@reduxjs/toolkit/query/react";
 import { API_BASE } from "@/lib/api-base";
 import { clearSession, getToken } from "@/lib/session";
 import type * as T from "@/lib/types";
@@ -12,9 +12,10 @@ const request = fetchBaseQuery({
   },
 });
 
-const requestOrLogin: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (...args) => {
+const requestOrLogin: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> = async (...args) => {
   const result = await request(...args);
-  if (result.error?.status === 401) {
+  // Not error.status: Go sends errors as plain text, which RTK Query reports as "PARSING_ERROR".
+  if (result.meta?.response?.status === 401) {
     clearSession();
     window.location.assign("/login?expired");
   }
@@ -136,7 +137,6 @@ export const api = createApi({
 export function errorText(error: unknown, fallback: string) {
   const { status, data } = (error ?? {}) as { status?: number | string; data?: unknown };
   if (status === "FETCH_ERROR") return "Could not reach the server. Check your connection and try again.";
-  if (status === 429) return "Too many requests. Wait a few seconds and try again.";
   if (typeof data === "object" && data && "error" in data && typeof data.error === "string") return data.error;
   if (typeof data === "string" && data.trim() && data.length < 200) {
     try {
