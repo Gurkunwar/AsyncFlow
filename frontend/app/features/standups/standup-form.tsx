@@ -120,7 +120,7 @@ export function StandupForm({
               {WEEKDAYS.map((day) => (
                 <label
                   key={day}
-                  className="flex h-9 w-12 cursor-pointer pointer-coarse:h-11 items-center justify-center rounded-md border border-border text-sm text-muted-foreground transition-colors duration-150 hover:bg-hover has-checked:border-primary has-checked:bg-primary has-checked:font-medium has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+                  className="flex h-9 w-12 cursor-pointer pointer-coarse:h-11 items-center justify-center rounded-md border border-border text-sm text-muted-foreground transition-colors duration-150 hover:bg-hover has-checked:border-primary has-checked:bg-primary has-checked:font-medium has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
                 >
                   <input
                     type="checkbox"

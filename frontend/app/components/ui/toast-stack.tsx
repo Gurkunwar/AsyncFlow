@@ -117,7 +117,7 @@ const TONES: Record<Exclude<ToastType, "default">, string> = {
   success: "bg-success text-canvas",
   error: "bg-destructive text-foreground",
   warning: "bg-warning text-canvas",
-  info: "bg-primary text-foreground",
+  info: "bg-primary text-primary-foreground",
   loading: "bg-muted text-muted-foreground",
 };
 

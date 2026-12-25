@@ -126,7 +126,7 @@ export function WorldDay() {
                   {state === "typing" && <span className="absolute inset-0 animate-ping-once rounded-full bg-primary" />}
                   <span
                     className={`relative flex size-7 items-center justify-center rounded-full text-[13px] font-semibold text-canvas transition-[filter,scale] duration-300 sm:size-10 sm:text-base ${person.color} ${
-                      state === "later" ? "scale-85 grayscale" : state === "typing" ? "scale-110" : ""
+                      state === "later" ? "scale-85 unasked" : state === "typing" ? "scale-110" : ""
                     }`}
                   >
                     {person.name[0]}
@@ -141,7 +141,7 @@ export function WorldDay() {
                   {state === "typing" && (
                     <span className="absolute bottom-full left-1/2 mb-1.5 flex h-6 -translate-x-1/2 animate-pop items-center gap-1 rounded-full bg-primary px-2.5">
                       {[0, 150, 300].map((delay) => (
-                        <span key={delay} className="size-1.5 animate-typing rounded-full bg-foreground" style={{ animationDelay: `${delay}ms` }} />
+                        <span key={delay} className="size-1.5 animate-typing rounded-full bg-primary-foreground" style={{ animationDelay: `${delay}ms` }} />
                       ))}
                     </span>
                   )}
@@ -160,7 +160,7 @@ export function WorldDay() {
       </WorldMap>
 
       <div aria-hidden="true" className="overflow-hidden rounded-xl border border-border bg-raised max-lg:mt-4 lg:absolute lg:bottom-0 lg:left-0 lg:w-[19.5rem]">
-        <p className="flex h-10 items-center justify-between border-b border-canvas px-3.5 text-sm font-semibold">
+        <p className="flex h-10 items-center justify-between border-b border-seam px-3.5 text-sm font-semibold">
           # daily-standup
           <span className="font-normal text-muted-foreground tabular-nums">
             {reports.length} of {team.length} in

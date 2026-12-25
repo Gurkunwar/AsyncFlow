@@ -5,6 +5,7 @@ import { Link, Outlet, redirect, useLocation, useNavigate } from "react-router";
 import type { Route } from "./+types/app-layout";
 import { CommandMenu } from "@/components/command-menu";
 import { Sidebar, SidebarTrigger } from "@/components/ui/sidebar";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Toaster } from "@/components/ui/toast-stack";
 import { links } from "@/content/site";
 import { avatarUrl } from "@/lib/format";
@@ -62,9 +63,10 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
         ]}
       >
         <div className="flex h-dvh min-w-0 flex-col bg-raised">
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-canvas px-3">
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-seam px-3">
             <SidebarTrigger />
             <CommandMenu pages={nav} onLogOut={logOut} />
+            <ThemeToggle />
           </div>
           <main className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-8">

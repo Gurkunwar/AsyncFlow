@@ -45,6 +45,27 @@ test("a visitor can answer the demo standup", async ({ page }) => {
   await expect(demo.getByText("You skipped the standup today.")).toBeVisible();
 });
 
+test("the light theme is remembered and drawn before any script loads", async ({ page }) => {
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.goto("/");
+  await expect.poll(background).toBe("rgb(30, 31, 34)");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
+  await expect.poll(background).toBe("rgb(242, 243, 245)");
+
+  await page.route("**/*.js", (route) => route.abort());
+  await page.goto("/how-its-built");
+  await expect.poll(background).toBe("rgb(242, 243, 245)");
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
+  await page.unroute("**/*.js");
+
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+  await page.reload();
+  await expect.poll(background).toBe("rgb(30, 31, 34)");
+});
+
 test("a visitor can move the day and see who has answered", async ({ page }) => {
   await page.goto("/");
   const day = page.getByRole("group", { name: "A day for a team of five in five cities" });

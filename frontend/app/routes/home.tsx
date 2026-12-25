@@ -79,7 +79,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-canvas bg-band">
+      <section className="border-y border-seam bg-band">
         <div className={`${container} reveal grid items-start gap-x-16 gap-y-10 py-20 lg:grid-cols-12 lg:py-28`}>
           <div className="lg:sticky lg:top-28 lg:col-span-5">
             <h2 className={h2}>{copy.routines.title}</h2>
@@ -121,7 +121,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-canvas bg-band pt-20 lg:pt-28">
+      <section className="border-y border-seam bg-band pt-20 lg:pt-28">
         <div className={container}>
           <div className="grid gap-x-16 gap-y-4 lg:grid-cols-2 lg:items-end">
             <h2 className={h2}>{copy.dashboard.title}</h2>
@@ -129,17 +129,20 @@ export default function Home() {
           </div>
           <figure className="mt-12">
             <figcaption className="mb-3 text-sm text-muted-foreground">{copy.dashboard.caption}</figcaption>
-            <picture>
-              <source media="(max-width: 640px)" srcSet="/screenshots/dashboard-mobile.webp" width={780} height={1000} />
-              <img
-                src="/screenshots/dashboard.webp"
-                alt="The AsyncFlow dashboard: a line for today with who has answered, who is late and who is asked next, above team totals, blockers and answers per day."
-                width={2400}
-                height={1400}
-                loading="lazy"
-                className="block h-auto w-full rounded-t-xl border border-b-0 border-border"
-              />
-            </picture>
+            {/* Lazy, so the one that is hidden never loads. */}
+            {["", "-light"].map((theme) => (
+              <picture key={theme}>
+                <source media="(max-width: 640px)" srcSet={`/screenshots/dashboard-mobile${theme}.webp`} width={780} height={1000} />
+                <img
+                  src={`/screenshots/dashboard${theme}.webp`}
+                  alt="The AsyncFlow dashboard: a line for today with who has answered, who is late and who is asked next, above team totals, blockers and answers per day."
+                  width={2400}
+                  height={1400}
+                  loading="lazy"
+                  className={`h-auto w-full rounded-t-xl border border-b-0 border-border ${theme ? "block dark:hidden" : "hidden dark:block"}`}
+                />
+              </picture>
+            ))}
           </figure>
         </div>
       </section>
@@ -169,7 +172,7 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="bg-primary">
+      <section className="bg-primary text-primary-foreground">
         <div className={`${container} flex flex-col gap-8 py-16 md:flex-row md:items-center lg:py-20`}>
           <div className="mr-auto">
             <h2 className="text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[1.05] font-extrabold tracking-[-0.03em]">{copy.closing.title}</h2>
@@ -177,7 +180,7 @@ export default function Home() {
           </div>
           <a
             href={inviteUrl()}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-canvas px-6 font-semibold transition-[background-color,transform] duration-150 hover:bg-band active:scale-[0.98]"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-canvas px-6 font-semibold text-foreground transition-[background-color,transform] duration-150 hover:bg-band active:scale-[0.98]"
           >
             <DiscordIcon /> Add to Discord
           </a>

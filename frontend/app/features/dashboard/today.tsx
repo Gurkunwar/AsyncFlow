@@ -35,7 +35,7 @@ export function Today({ data: teams, isLoading, isError, error, refetch }: { dat
         <>
           <div aria-hidden="true" className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-3 text-[13px] whitespace-nowrap text-muted-foreground @3xl:ml-52">
             <span className="text-right">Asked</span>
-            <span className="rounded-md bg-primary px-2 py-0.5 font-semibold text-foreground tabular-nums">{clockTime(now)}</span>
+            <span className="rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground tabular-nums">{clockTime(now)}</span>
             <span>To come</span>
           </div>
           <ul>
@@ -108,7 +108,7 @@ function Face({ person, status }: { person: TodayPerson; status: TodayPerson["st
         name={person.username}
         src={avatarUrl(person.avatar, person.user_id)}
         size="sm"
-        className={`rounded-full transition-[filter] duration-500 ${status === "later" || status === "skipped" ? "grayscale" : ""} ${status === "waiting" ? "ring-2 ring-warning ring-offset-2 ring-offset-surface" : ""}`}
+        className={`rounded-full transition-[filter] duration-500 ${status === "later" || status === "skipped" ? "unasked" : ""} ${status === "waiting" ? "ring-2 ring-warning ring-offset-2 ring-offset-surface" : ""}`}
       />
       {Mark && (
         <span

@@ -25,7 +25,7 @@ export function RulesDemo() {
 
   return (
     <div className="overflow-hidden rounded-xl border border-border">
-      <div className="flex flex-col gap-4 border-b border-canvas bg-surface p-4">
+      <div className="flex flex-col gap-4 border-b border-seam bg-surface p-4">
         <Segments
           name="rules-template"
           label="Template"
@@ -38,7 +38,7 @@ export function RulesDemo() {
           {WEEKDAYS.map((day) => (
             <label
               key={day}
-              className="flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md border border-border text-sm font-semibold text-muted-foreground transition-[color,background-color,border-color,transform] duration-150 select-none hover:border-muted-foreground active:scale-95 has-checked:border-primary has-checked:bg-primary has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring pointer-coarse:h-11"
+              className="flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md border border-border text-sm font-semibold text-muted-foreground transition-[color,background-color,border-color,transform] duration-150 select-none hover:border-muted-foreground active:scale-95 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring pointer-coarse:h-11"
             >
               <input
                 type="checkbox"

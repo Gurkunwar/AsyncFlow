@@ -27,7 +27,7 @@ export function CommandBox() {
         ))}
         {!groups.length && <p className="px-3 py-3 text-muted-foreground">No command does that yet.</p>}
       </div>
-      <div className="border-t border-canvas p-3">
+      <div className="border-t border-seam p-3">
         <input
           type="text"
           aria-label="Find a command"

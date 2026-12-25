@@ -6,7 +6,7 @@ export function Segments<T extends string>({ name, label, value, options, onChan
       {options.map((option) => (
         <label
           key={option.value}
-          className="flex min-h-9 cursor-pointer items-center rounded-md px-2.5 text-sm sm:px-3.5 font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground has-checked:bg-primary has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring pointer-coarse:min-h-11"
+          className="flex min-h-9 cursor-pointer items-center rounded-md px-2.5 text-sm sm:px-3.5 font-semibold text-muted-foreground transition-colors duration-150 not-has-checked:hover:text-foreground has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring pointer-coarse:min-h-11"
         >
           <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} className="sr-only" />
           {option.label}

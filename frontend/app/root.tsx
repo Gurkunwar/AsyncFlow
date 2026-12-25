@@ -6,6 +6,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { buttonClass } from "./components/button";
 import { SiteLayout } from "./components/site";
+import { themeScript } from "./lib/theme";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: "/asyncflow-logo.svg" },
@@ -15,11 +16,12 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#1e1f22" />
+        <meta name="theme-color" content="#1e1f22" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Meta />
         <Links />
       </head>

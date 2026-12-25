@@ -52,7 +52,7 @@ export function WorldMap({ date, hourUtc, className = "", children }: { date: Da
             </filter>
           </defs>
           <path d={day} className="fill-map-day" filter="url(#dusk)" />
-          <path d={day} className="fill-none stroke-warning" strokeWidth="11" opacity="0.8" filter="url(#dusk)" />
+          <path d={day} className="fill-none stroke-map-dusk" strokeWidth="11" opacity="0.8" filter="url(#dusk)" />
         </svg>
       </div>
       {children}

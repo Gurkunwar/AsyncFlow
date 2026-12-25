@@ -4,6 +4,7 @@ import { links } from "@/content/site";
 import { useLoggedIn } from "@/lib/session";
 import { buttonClass } from "./button";
 import { Logo } from "./logo";
+import { ThemeToggle } from "./ui/theme-toggle";
 
 const quietLink = "text-sm text-muted-foreground transition-colors hover:text-foreground";
 
@@ -14,13 +15,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-background">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
       <header className="sticky top-0 z-30 border-b border-border/60 bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-4 sm:px-6">
-          <Link to="/" aria-label="AsyncFlow home" className="mr-auto rounded-md">
+          <Link to="/" aria-label="AsyncFlow home" className="mr-auto flex rounded-md">
             <Logo />
           </Link>
           <nav aria-label="Main" className="flex items-center gap-6">
@@ -34,6 +35,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               {loggedIn ? "Dashboard" : "Log in"}
             </Link>
           </nav>
+          <ThemeToggle className="-mr-2 -ml-3" />
         </div>
       </header>
       <main id="main">{children}</main>

@@ -1,4 +1,4 @@
-/* Hallmark · AsyncFlow · existing brand theme, dark only · pages: / and /how-its-built · app screens: everything behind the login · shape: app screen, sidebar shell */
+/* Hallmark · AsyncFlow · existing brand theme · modes: light+dark · pages: / and /how-its-built · app screens: everything behind the login · shape: app screen, sidebar shell */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the palette and Inter are the owner's brand and stay; variety comes from demos you can operate */
 /* Hallmark · waive 72 · the slash command list scrolls, so rows below its edge are meant to be cut */
 /* Hallmark · waive 26b · files that hold only links or read-only figures · disabled and pressed states live in components/button.tsx */
@@ -6,8 +6,8 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 
-/* Dark only: components written with dark: variants always use them. */
-@custom-variant dark (&);
+/* Dark is the default; <html data-theme="light"> switches. See lib/theme.ts. */
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *));
 
 /* The palette. Components read the shadcn names below it. */
 :root {
@@ -19,6 +19,8 @@
   --band: #232428;
   --hover: #35373c;
   --line: #3f4147;
+  /* Between two parts of one panel. */
+  --seam: var(--canvas);
   --ink: #ffffff;
   --body: #dcddde;
   --quiet: #99aab5;
@@ -34,8 +36,14 @@
   --danger-text: #ff7075;
   --warning: #faa61a;
   --support: #ffdd00;
+
+  /* The sky: dots on the map, bands in the timezone rows. */
   --map-night: #41434b;
   --map-day: color-mix(in oklab, var(--standup) 70%, var(--ink));
+  --map-dusk: var(--warning);
+  --sky-night: var(--canvas);
+  --sky-day: color-mix(in oklab, var(--standup) 42%, var(--surface));
+  --sky-dusk: color-mix(in oklab, var(--warning) 62%, var(--surface));
 
   --background: var(--canvas);
   --foreground: var(--ink);
@@ -44,7 +52,7 @@
   --popover: var(--band);
   --popover-foreground: var(--ink);
   --primary: var(--brand);
-  --primary-foreground: var(--ink);
+  --primary-foreground: #ffffff;
   --secondary: var(--hover);
   --secondary-foreground: var(--ink);
   --muted: var(--hover);
@@ -68,11 +76,53 @@
   --sidebar: var(--surface);
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: var(--ink);
+  --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--hover);
   --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--canvas);
+  --sidebar-border: var(--seam);
   --sidebar-ring: var(--brand-text);
+}
+
+/* The same system by daylight. Fills are deep enough to carry canvas-coloured text, as they do in the dark. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --canvas: #f2f3f5;
+  --surface: #ffffff;
+  --raised: #f8f9fb;
+  --band: #e9ebef;
+  --hover: #e4e7ec;
+  --line: #d3d7de;
+  --seam: var(--line);
+  --ink: #17181c;
+  --body: #2e3238;
+  --quiet: #525b68;
+
+  --brand-text: #4752c4;
+  --standup: #0369a1;
+  --poll: #7e22ce;
+  --success: #17713f;
+  --success-text: #17713f;
+  --danger-text: #c0262b;
+  --warning: #b86e00;
+
+  --unasked: #b4bac5;
+  --map-night: #c3c9d3;
+  --map-day: #0ea5e9;
+  --map-dusk: #f59e0b;
+  --sky-night: #c3cad6;
+  --sky-day: #bfe3fb;
+  --sky-dusk: #fbd08a;
+
+  --popover: var(--surface);
+
+  --chart-1: #0f766e;
+  --chart-2: #0369a1;
+  --chart-3: #4f46e5;
+  --chart-4: #7e22ce;
+  --chart-5: #a21caf;
+  --chart-6: #be185d;
+  --chart-7: #c2410c;
 }
 
 @theme inline {
@@ -83,6 +133,7 @@
   --color-raised: var(--raised);
   --color-band: var(--band);
   --color-hover: var(--hover);
+  --color-seam: var(--seam);
   --color-body: var(--body);
   --color-brand-hover: var(--brand-hover);
   --color-brand-text: var(--brand-text);
@@ -130,6 +181,7 @@
 
   --color-map-night: var(--map-night);
   --color-map-day: var(--map-day);
+  --color-map-dusk: var(--map-dusk);
 
   /* One curve everywhere. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -269,6 +321,27 @@
 ::view-transition-new(root) {
   animation-duration: 160ms;
 }
+/* Switching the theme: the new one spreads from its button, and nothing eases its colours underneath. */
+.theme-change {
+  & * {
+    transition-property: translate, scale, rotate, opacity !important;
+  }
+  &::view-transition-old(root) {
+    animation: none;
+  }
+  &::view-transition-new(root) {
+    animation: spread 620ms cubic-bezier(0.65, 0, 0.35, 1);
+    mix-blend-mode: normal;
+  }
+}
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(150% at var(--x) var(--y));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -313,11 +386,18 @@
 }
 
 /* A city's day from midnight to midnight, twice. */
+/* Somebody without an answer: no colour, and never heavier than the people who have one. */
+@utility unasked {
+  filter: grayscale(1);
+  :root[data-theme="light"] &,
+  :root[data-theme="light"] & > span {
+    background-color: var(--unasked);
+    color: var(--ink);
+  }
+}
+
 @utility daylight {
-  --night: var(--canvas);
-  --day: color-mix(in oklab, var(--standup) 42%, var(--surface));
-  --edge: color-mix(in oklab, var(--warning) 62%, var(--surface));
-  background: linear-gradient(to right, var(--night) 20%, var(--edge) 26%, var(--day) 34%, var(--day) 66%, var(--edge) 74%, var(--night) 82%) 0 0 / 50% 100%;
+  background: linear-gradient(to right, var(--sky-night) 20%, var(--sky-dusk) 26%, var(--sky-day) 34%, var(--sky-day) 66%, var(--sky-dusk) 74%, var(--sky-night) 82%) 0 0 / 50% 100%;
 }
 
 /* Sections rise a little as they scroll in. No script, and browsers without it just show them. */

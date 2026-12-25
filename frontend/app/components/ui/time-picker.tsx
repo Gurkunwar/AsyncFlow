@@ -261,7 +261,7 @@ export function TimePicker({
               <span className="pr-3 font-mono text-[10.5px] uppercase text-muted-foreground">{hour12 ? "12 hr" : "24 hr"}</span>
             </div>
             <div className="grid" style={{ gridTemplateRows: badInput ? "1fr" : "0fr", transition: reduced ? "none" : `grid-template-rows 280ms ${EASE_OUT}` }}>
-              <p className="min-h-0 overflow-hidden pt-1.5 text-[11.5px] text-red-600 dark:text-red-400">
+              <p className="min-h-0 overflow-hidden pt-1.5 text-[11.5px] text-danger-text">
                 Enter a valid time{min || max ? ` ${min ? `from ${formatTime(min, hour12)}` : ""}${min && max ? " " : ""}${max ? `to ${formatTime(max, hour12)}` : ""}` : ""}.
               </p>
             </div>

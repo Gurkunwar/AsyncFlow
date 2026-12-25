@@ -91,7 +91,7 @@ export function StandupDemo() {
         </Message>
       </Channel>
 
-      <div className="border-t border-canvas">
+      <div className="border-t border-seam">
         <Channel name="# daily-standup" detail={`${demo.team} thread`}>
           {stage === "done" && (
             <Message from="AsyncFlow" time="Just now" arriving>

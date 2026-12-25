@@ -132,7 +132,7 @@ export function Field({ id, label, aside, hint, error, required, className = "",
       <Line show={!error && !!hint} id={ids.hint} tone="text-muted-foreground" reduced={reduced}>
         {hint}
       </Line>
-      <Line show={!!error} id={ids.error} tone="text-red-600 dark:text-red-400" reduced={reduced}>
+      <Line show={!!error} id={ids.error} tone="text-danger-text" reduced={reduced}>
         {error}
       </Line>
     </div>

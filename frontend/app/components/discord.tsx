@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 export function Channel({ name, detail, children }: { name: ReactNode; detail?: ReactNode; children: ReactNode }) {
   return (
     <div className="bg-raised">
-      <div className="flex h-11 items-center gap-2 border-b border-canvas px-4 text-sm font-semibold">
+      <div className="flex h-11 items-center gap-2 border-b border-seam px-4 text-sm font-semibold">
         <span className="truncate">{name}</span>
         {detail && <span className="ml-auto truncate text-[13px] font-normal text-muted-foreground">{detail}</span>}
       </div>
@@ -33,7 +33,7 @@ export function Message({ from, time, arriving, children }: { from: string; time
       <div className="min-w-0 flex-1 text-[15px] text-body">
         <p className="flex flex-wrap items-center gap-x-2">
           <span className="font-semibold text-foreground">{from}</span>
-          {bot && <span className="rounded-sm bg-primary px-1 py-px text-[11px] font-semibold text-foreground">Bot</span>}
+          {bot && <span className="rounded-sm bg-primary px-1 py-px text-[11px] font-semibold text-primary-foreground">Bot</span>}
           <span className="text-xs text-muted-foreground">{time}</span>
         </p>
         {children}
@@ -63,11 +63,11 @@ export function ReportEmbed({ title, name, questions, answers }: { title: string
 }
 
 export function DiscordButton({ tone = "primary", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "primary" | "secondary" }) {
-  const color = tone === "primary" ? "bg-primary hover:bg-brand-hover" : "bg-hover hover:bg-border";
+  const color = tone === "primary" ? "bg-primary text-primary-foreground hover:bg-brand-hover" : "bg-hover text-foreground hover:bg-border";
   return (
     <button
       type="button"
-      className={`h-9 cursor-pointer rounded-sm px-4 text-sm font-semibold text-foreground transition-[background-color,transform] duration-150 active:scale-[0.98] pointer-coarse:h-11 ${color}`}
+      className={`h-9 cursor-pointer rounded-sm px-4 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] pointer-coarse:h-11 ${color}`}
       {...props}
     />
   );

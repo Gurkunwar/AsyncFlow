@@ -184,6 +184,18 @@ test("the keyboard search opens pages and standups", async ({ page }) => {
   await expect(page).toHaveURL("/settings");
 });
 
+test("the theme can be switched from the dashboard", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f2f3f5");
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("dark theme");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("a new user gets setup steps until they hide them", async ({ page }) => {
   await mockApi(page, {
     "user-guilds": [{ id: "g3", name: "Book club", bot_present: false }],
