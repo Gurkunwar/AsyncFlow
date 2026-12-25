@@ -4,12 +4,13 @@ Async standups and polls for Discord teams. The bot asks each person at 9:00 on 
 
 **[asyncflow.space](https://www.asyncflow.space)** · [How it's built](https://www.asyncflow.space/how-its-built) · [Support server](https://discord.gg/575ckXFtFG)
 
-![The dashboard with blockers, answers per day and answers by team, showing sample data](docs/images/dashboard.png)
+![The dashboard with who has answered today and who is next, blockers and answers per day, showing sample data](docs/images/dashboard.png)
 
 ## What it does
 
 - **Standups on local time.** You set one time. Each teammate gets the questions by direct message when their own clock reaches it.
 - **Answers in Discord.** People answer in a form, or skip the day with one button. Reports land in a thread for that date.
+- **Today at a glance.** The dashboard shows who has answered, who is late and who is asked next, and updates as answers arrive.
 - **Automatic blocker detection.** Answers that mention being stuck are listed on the dashboard. It is keyword matching that understands "not blocked", not AI.
 - **Polls.** Post a native Discord poll from the dashboard or a slash command, and watch the votes arrive.
 - **History.** Filter every report and vote by person, date or text, and export to CSV.
