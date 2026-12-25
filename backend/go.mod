@@ -1,6 +1,6 @@
 module github.com/Gurkunwar/asyncflow
 
-go 1.27.0
+go 1.27.5
 
 require (
 	github.com/bwmarrin/discordgo v0.29.0
