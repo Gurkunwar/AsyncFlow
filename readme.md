@@ -123,7 +123,7 @@ All screenshots show sample data.
 
 ## Contributing
 
-Fork the repository, create a branch, and open a pull request. CI has to pass. [CLAUDE.md](CLAUDE.md) holds the design and architecture rules.
+Fork the repository, create a branch, and open a pull request. CI has to pass.
 
 If AsyncFlow saves you a meeting, you can [buy me a coffee](https://buymeacoffee.com/gurkunwarsingh).
 
