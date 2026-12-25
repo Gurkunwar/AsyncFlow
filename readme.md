@@ -1,270 +1,132 @@
-# 🤖 AsyncFlow
+# AsyncFlow
 
-**AsyncFlow** is a modern asynchronous standup and team polling platform
-built for **Discord communities and remote teams**.
+Async standups and polls for Discord teams. The bot asks each person at 9:00 on their own clock, collects the answers in a daily thread, and a live dashboard shows who is stuck.
 
-It combines a **Discord bot** with a **web dashboard**, allowing teams
-to share updates, track engagement, and run polls without needing
-time-consuming synchronous meetings.
+**[asyncflow.space](https://www.asyncflow.space)** · [How it's built](https://www.asyncflow.space/how-its-built) · [Support server](https://discord.gg/575ckXFtFG)
 
-AsyncFlow helps teams stay aligned while keeping communication
-**organized, automated, and frictionless**.
+![The dashboard with blockers, answers per day and answers by team, showing sample data](docs/images/dashboard.png)
 
-------------------------------------------------------------------------
+## What it does
 
-# ✨ Features
+- **Standups on local time.** You set one time. Each teammate gets the questions by direct message when their own clock reaches it.
+- **Answers in Discord.** People answer in a form, or skip the day with one button. Reports land in a thread for that date.
+- **Automatic blocker detection.** Answers that mention being stuck are listed on the dashboard. It is keyword matching that understands "not blocked", not AI.
+- **Polls.** Post a native Discord poll from the dashboard or a slash command, and watch the votes arrive.
+- **History.** Filter every report and vote by person, date or text, and export to CSV.
 
-## 📝 Smart Async Standups
+## The parts worth reading
 
--   **Custom Standup Workflows** -- Define questions like *"What did you
-    do yesterday?"*, *"Any blockers?"*.
--   **Timezone-aware Prompts** -- The bot sends standup reminders based
-    on each user's timezone.
--   **Threaded Daily Reports** -- Responses are automatically grouped
-    into clean, date-stamped Discord threads.
--   **OOO / Skip Support** -- Members can mark themselves as
-    out-of-office or skip a day with one click.
+| Problem | Where |
+|---|---|
+| Nine o'clock is a different moment for everyone, and it moves twice a year | [`standup_worker.go`](backend/internal/services/standup_worker.go) |
+| Discord drops a button press that is not answered within three seconds | [`standup_flow.go`](backend/internal/bot/standup/standup_flow.go) |
+| Dashboards update live without polling the server | [`websocket.go`](backend/internal/api/websocket.go) |
 
-------------------------------------------------------------------------
+The [case study](https://www.asyncflow.space/how-its-built) explains each one, with what the choice cost.
 
-## 🗳️ Interactive Team Polling
+## Stack
 
--   Create server-wide polls directly from the dashboard.
--   Track participation rates and view **real-time vote distribution**.
--   End or delete polls early with one click.
+- **Backend:** Go, `net/http`, GORM, discordgo, PostgreSQL, Redis. One program runs the bot, the API, the WebSocket hub and the scheduler.
+- **Web:** React 19, React Router 8, TypeScript, Tailwind CSS 4, RTK Query. Public pages are prerendered to static HTML.
+- **Checks:** Go tests against a real Postgres, Vitest, Playwright and axe, run by [GitHub Actions](.github/workflows/ci.yml) on every push.
 
-------------------------------------------------------------------------
-
-## 📊 Developer Dashboard
-
--   **Discord OAuth Authentication**
--   **Team Engagement Analytics**
--   **CSV Export for Standup & Poll Data**
--   **Interactive Charts (Recharts)**
--   **Fully Responsive UI**
-
-------------------------------------------------------------------------
-
-# 🏗️ Architecture
-
-    Frontend (React + Vite)
-            │
-            ▼
-    Backend API (Go + GORM)
-            │
-     ┌───────────────┐
-     │ PostgreSQL DB │
-     └───────────────┘
-            │
-            ▼
-    Redis (Caching / Standup State)
-            │
-            ▼
-    Discord Bot (DiscordGo)
-
-------------------------------------------------------------------------
-
-# 🛠️ Tech Stack
-
-## Frontend
-
--   React 18
--   Vite
--   TailwindCSS
--   React Router v6
--   Redux Toolkit / RTK Query
--   Recharts
--   @hello-pangea/dnd
-
-## Backend
-
--   Go (Golang)
--   DiscordGo
--   GORM
--   Redis
--   PostgreSQL / MySQL
-
-------------------------------------------------------------------------
-
-# 📂 Project Structure
-
-    asyncflow
-    │
-    ├── backend
-    │   ├── cmd/server
-    │   ├── internal
-    │   │   ├── api
-    │   │   ├── bot
-    │   │   ├── database
-    │   │   ├── models
-    │   │   ├── services
-    │   │   └── store
-    │   └── config
-    │
-    ├── frontend
-    │   ├── src
-    │   │   ├── pages
-    │   │   ├── components
-    │   │   ├── features
-    │   │   └── store
-    │
-    └── docs
-
-------------------------------------------------------------------------
-
-# 🚀 Getting Started
-
-## Prerequisites
-
-Install:
-
--   Go 1.20+
--   Node 18+
--   Redis
--   PostgreSQL / MySQL
--   Discord Bot Application
-
-Create a bot here: https://discord.com/developers/applications
-
-------------------------------------------------------------------------
-
-# 1️⃣ Clone the Repository
-
-``` bash
-git clone https://github.com/yourusername/asyncflow.git
-cd asyncflow
+```
+backend/
+  cmd/bot/            entry point
+  internal/api/       HTTP and WebSocket handlers
+  internal/bot/       Discord commands and buttons
+  internal/services/  rules shared by the API and the bot
+  internal/models/    database tables
+  internal/store/     Redis
+frontend/
+  app/routes/         one file per page
+  app/content/        all public page text: edit here, not in components
+  app/features/       landing, dashboard, standups, polls, history
+  e2e/                browser tests
 ```
 
-------------------------------------------------------------------------
+## Run it locally
 
-# 2️⃣ Backend Setup
+You need Go 1.27.5+, Node 22.22+, Docker, and a Discord application from the [developer portal](https://discord.com/developers/applications) with a bot user. Under OAuth2, add the redirect `http://localhost:5173/auth/callback`.
 
-``` bash
+```bash
+git clone https://github.com/Gurkunwar/AsyncFlow.git
+cd AsyncFlow
+docker volume create dailybot_postgres_data   # first time only
+docker compose up -d                          # Postgres and Redis
+```
+
+Create `backend/.env`:
+
+```bash
+DISCORD_BOT_TOKEN=
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
+DISCORD_REDIRECT_URI=http://localhost:5173/auth/callback
+DATABASE_URL=postgres://admin:password@localhost:5432/asyncflow?sslmode=disable
+JWT_SECRET=        # any long random string, for example from: openssl rand -hex 32
+REGISTER_COMMANDS=true
+```
+
+Create `frontend/.env`:
+
+```bash
+VITE_API_BASE_URL=http://localhost:8080/api
+VITE_DISCORD_CLIENT_ID=
+VITE_DISCORD_REDIRECT_URI=http://localhost:5173/auth/callback
+```
+
+Then start both, each in its own terminal:
+
+```bash
+cd backend && go run ./cmd/bot
+cd frontend && npm install && npm run dev
+```
+
+The dashboard is at http://localhost:5173 and the API at http://localhost:8080. Set `REGISTER_COMMANDS` back to `false` after the first run; it is only needed when slash commands change.
+
+Optional backend variables:
+
+| Variable | Default | Use |
+|---|---|---|
+| `REDIS_URL` | `redis://localhost:6379/0` | Redis connection |
+| `PORT` | `8080` | API port |
+| `FRONTEND_URL` | `http://localhost:5173/dashboard` | Where the bot's dashboard button goes |
+
+## Tests
+
+```bash
 cd backend
-go mod download
-```
+docker compose exec db createdb -U admin asyncflow_test   # first time only
+TEST_DATABASE_URL="postgres://admin:password@localhost:5432/asyncflow_test?sslmode=disable" go test ./...
 
-Create `.env`
-
-    DISCORD_BOT_TOKEN=
-    DISCORD_CLIENT_ID=
-    DISCORD_CLIENT_SECRET=
-
-    DB_DSN=
-    REDIS_ADDR=
-
-    JWT_SECRET=
-    FRONTEND_URL=http://localhost:5173
-
-Run server:
-
-``` bash
-go run cmd/server/main.go
-```
-
-Server will start at:
-
-    http://localhost:8080
-
-------------------------------------------------------------------------
-
-# 3️⃣ Frontend Setup
-
-``` bash
 cd frontend
-npm install
+npm run lint && npm run typecheck && npm test
+npx playwright install chromium   # first time only
+npm run e2e
 ```
 
-Create `.env`
+Database tests are skipped without `TEST_DATABASE_URL`. Each one works in its own schema and removes it afterwards.
 
-    VITE_API_BASE_URL=http://localhost:8080/api
-    VITE_DISCORD_CLIENT_ID=
+## Deploy
 
-Start dev server:
+- **Web:** Vercel with the project root set to `frontend/`. The build is plain static files, so any static host works if unknown paths serve `__spa-fallback.html`.
+- **Backend:** one always-on instance, such as Render. Do not run two copies, since both would send every prompt. On a free plan that sleeps, an uptime monitor has to keep it awake or prompts are missed.
+- **Data:** Neon for Postgres and Upstash for Redis both have free plans.
 
-``` bash
-npm run dev
-```
+## More screenshots
 
-Frontend runs at:
+![Poll results with votes per option](docs/images/poll-results.png)
+![History of standup answers with filters](docs/images/history.png)
 
-    http://localhost:5173
+All screenshots show sample data.
 
-------------------------------------------------------------------------
+## Contributing
 
-# 🌐 Deployment
+Fork the repository, create a branch, and open a pull request. CI has to pass. [CLAUDE.md](CLAUDE.md) holds the design and architecture rules.
 
-### Frontend
+If AsyncFlow saves you a meeting, you can [buy me a coffee](https://buymeacoffee.com/gurkunwarsingh).
 
-Deploy on: - Vercel - Netlify
+## License
 
-### Backend
-
-Recommended: - Render - Fly.io - Railway
-
-### Database
-
--   Neon
--   Supabase
--   PlanetScale
-
-------------------------------------------------------------------------
-
-# 📸 Screenshots
-
-![dashboard.png](docs/images/dashboard.png)
-![poll-results](docs/images/poll-results.png)
-![history](docs/images/history.png)
-
-------------------------------------------------------------------------
-
-# 🔐 Environment Variables
-
-Backend:
-
-  Variable                Description
-  ----------------------- -------------------------------
-  DISCORD_BOT_TOKEN       Bot token from Discord portal
-  DISCORD_CLIENT_ID       OAuth client ID
-  DISCORD_CLIENT_SECRET   OAuth secret
-  DB_DSN                  Database connection string
-  REDIS_ADDR              Redis connection
-  JWT_SECRET              Secret for JWT authentication
-
-Frontend:
-
-  Variable                 Description
-  ------------------------ -----------------
-  VITE_API_BASE_URL        Backend API URL
-  VITE_DISCORD_CLIENT_ID   OAuth client ID
-
-------------------------------------------------------------------------
-
-# 🤝 Contributing
-
-    Fork the repository
-    Create a branch
-    git checkout -b feature/my-feature
-    Commit changes
-    git commit -m "Add feature"
-    Push branch
-    git push origin feature/my-feature
-    Open Pull Request
-
-------------------------------------------------------------------------
-
-# ☕ Support
-
-If AsyncFlow helped you, consider supporting the project.
-
-------------------------------------------------------------------------
-
-# 📄 License
-
-MIT License
-
-------------------------------------------------------------------------
-
-# ⭐ Star the Repository
-
-If you like this project, please give it a star ⭐
+[MIT](LICENSE)
