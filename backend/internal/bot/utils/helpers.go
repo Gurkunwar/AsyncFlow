@@ -40,11 +40,11 @@ func IsServerAdmin(intr *discordgo.InteractionCreate) bool {
 }
 
 func HasAdminPermissions(s *discordgo.Session, userID, channelID string) bool {
-    perms, err := s.UserChannelPermissions(userID, channelID)
-    if err != nil {
-        return false
-    }
-    return perms&discordgo.PermissionAdministrator != 0 || perms&discordgo.PermissionManageGuild != 0
+	perms, err := s.UserChannelPermissions(userID, channelID)
+	if err != nil {
+		return false
+	}
+	return perms&discordgo.PermissionAdministrator != 0 || perms&discordgo.PermissionManageGuild != 0
 }
 
 func guildMember(s *discordgo.Session, userID, guildID string) (*discordgo.Member, error) {

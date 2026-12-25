@@ -3,6 +3,7 @@ package services
 import (
 	"github.com/Gurkunwar/asyncflow/internal/models"
 	"gorm.io/gorm"
+	"math"
 	"time"
 )
 
@@ -24,6 +25,15 @@ func (s *UserService) GetOrCreateProfile(userID string) (*models.UserProfile, er
 	return &profile, nil
 }
 
+func calendarDaysBetween(from, to time.Time, loc *time.Location) int {
+	midnight := func(t time.Time) time.Time {
+		t = t.In(loc)
+		return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc)
+	}
+	// A day is 23 or 25 hours long when clocks change.
+	return int(math.Round(midnight(to).Sub(midnight(from)).Hours() / 24))
+}
+
 func (s *UserService) RecordActivity(userID string) (*models.UserProfile, error) {
 	profile, err := s.GetOrCreateProfile(userID)
 	if err != nil {
@@ -38,7 +48,6 @@ func (s *UserService) RecordActivity(userID string) (*models.UserProfile, error)
 
 	// 2. Get "Now" and normalize it to exactly midnight in their timezone
 	now := time.Now().In(loc)
-	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
 
 	if profile.LastActiveDate == nil {
 		// First time ever using the bot!
@@ -46,11 +55,8 @@ func (s *UserService) RecordActivity(userID string) (*models.UserProfile, error)
 		profile.LongestStreak = 1
 	} else {
 		// Normalize their last active time to midnight in their timezone
-		lastActive := profile.LastActiveDate.In(loc)
-		lastActiveDay := time.Date(lastActive.Year(), lastActive.Month(), lastActive.Day(), 0, 0, 0, 0, loc)
-
 		// Calculate the exact difference in days
-		daysDiff := int(today.Sub(lastActiveDay).Hours() / 24)
+		daysDiff := calendarDaysBetween(*profile.LastActiveDate, now, loc)
 
 		if daysDiff == 1 {
 			// Perfect! They posted yesterday. Increment streak.

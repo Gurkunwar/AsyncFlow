@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-type BotHanlder struct {
+type BotHandler struct {
 	Session        *discordgo.Session
 	Redis          *redis.Client
 	DB             *gorm.DB
@@ -29,13 +29,12 @@ func NewBotHandler(session *discordgo.Session,
 	db *gorm.DB,
 	standupService *services.StandupService,
 	pollService *services.PollService,
-	userService *services.UserService,
-	wsBroadcast chan []byte) *BotHanlder {
+	userService *services.UserService) *BotHandler {
 
 	standupHandler := standup.NewStandupHandler(db, redis, standupService)
 	pollhandler := poll.NewPollHandler(db, redis, pollService)
 
-	return &BotHanlder{
+	return &BotHandler{
 		Session:        session,
 		Redis:          redis,
 		DB:             db,
@@ -46,7 +45,7 @@ func NewBotHandler(session *discordgo.Session,
 	}
 }
 
-func (h *BotHanlder) OnInteraction(session *discordgo.Session, intr *discordgo.InteractionCreate) {
+func (h *BotHandler) OnInteraction(session *discordgo.Session, intr *discordgo.InteractionCreate) {
 	if h.Standups.StandupRouter(session, intr) {
 		return
 	}
@@ -102,7 +101,7 @@ func RegisterCommands(dg *discordgo.Session) {
 	}
 }
 
-func (h *BotHanlder) HandleGuildCreate(session *discordgo.Session, guildCreate *discordgo.GuildCreate) {
+func (h *BotHandler) HandleGuildCreate(session *discordgo.Session, guildCreate *discordgo.GuildCreate) {
 	if guildCreate.Guild.Unavailable {
 		return
 	}
@@ -145,11 +144,11 @@ func (h *BotHanlder) HandleGuildCreate(session *discordgo.Session, guildCreate *
 	}
 
 	perms, err := session.UserChannelPermissions(session.State.User.ID, targetChannelID)
-	if err != nil || 
-		perms&discordgo.PermissionViewChannel == 0 || 
-		perms&discordgo.PermissionSendMessages == 0 || 
+	if err != nil ||
+		perms&discordgo.PermissionViewChannel == 0 ||
+		perms&discordgo.PermissionSendMessages == 0 ||
 		perms&discordgo.PermissionEmbedLinks == 0 {
-		
+
 		log.Printf("⏭️ Skipping welcome message in %s: Missing Send, View, or Embed permissions.", guildCreate.Guild.Name)
 		return
 	}
@@ -195,7 +194,7 @@ func (h *BotHanlder) HandleGuildCreate(session *discordgo.Session, guildCreate *
 	}
 }
 
-func (h *BotHanlder) OnReady(session *discordgo.Session, r *discordgo.Ready) {
+func (h *BotHandler) OnReady(session *discordgo.Session, r *discordgo.Ready) {
 	h.IsReady = true
 	log.Println("✅ Bot has finished loading all existing servers.")
 }

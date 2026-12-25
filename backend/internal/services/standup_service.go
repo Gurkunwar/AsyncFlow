@@ -282,14 +282,14 @@ func (s *StandupService) GetHistoryForDateRange(standupID uint, startDate,
 
 func (s *StandupService) GetUserStandupsInGuild(userID, guildID string) ([]models.Standup, error) {
 	var allStandups []models.Standup
-	
+
 	err := s.DB.Preload("Participants").Where("guild_id = ?", guildID).Find(&allStandups).Error
 	if err != nil {
 		return nil, err
 	}
 
 	var userStandups []models.Standup
-	
+
 	for _, st := range allStandups {
 		for _, p := range st.Participants {
 			if p.UserID == userID {

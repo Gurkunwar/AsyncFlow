@@ -1,10 +1,14 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/Gurkunwar/asyncflow/internal/api"
 	"github.com/Gurkunwar/asyncflow/internal/bot"
@@ -41,13 +45,13 @@ func main() {
 	pollSvc := services.NewPollService(db, dg)
 
 	apiServer := api.NewServer(db, dg, standupSvc, pollSvc)
-	handler := bot.NewBotHandler(dg, rdb, db, standupSvc, pollSvc, userSvc, api.NewHub().Broadcast)
+	handler := bot.NewBotHandler(dg, rdb, db, standupSvc, pollSvc, userSvc)
 
 	standupSvc.TriggerFunc = handler.Standups.InitiateStandup
 
 	dg.AddHandler(handler.OnInteraction)
 	dg.AddHandler(handler.Polls.OnVoteAdd)
-    dg.AddHandler(handler.Polls.OnVoteRemove)
+	dg.AddHandler(handler.Polls.OnVoteRemove)
 	dg.AddHandler(handler.HandleGuildCreate)
 	dg.AddHandler(handler.OnReady)
 
@@ -59,7 +63,17 @@ func main() {
 		port = "8080"
 	}
 
-	go apiServer.Start(":" + port)
+	server := &http.Server{
+		Addr:              ":" + port,
+		Handler:           apiServer.Routes(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	go func() {
+		log.Printf("🌐 API Server running on http://localhost:%s", port)
+		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("HTTP server crashed: %v", err)
+		}
+	}()
 
 	if err := dg.Open(); err != nil {
 		log.Fatal(err)
@@ -75,4 +89,14 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
 	<-stop
+
+	log.Println("Shutting down...")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		log.Printf("HTTP shutdown: %v", err)
+	}
+	if err := dg.Close(); err != nil {
+		log.Printf("Discord shutdown: %v", err)
+	}
 }

@@ -599,81 +599,81 @@ func (h *StandupHandler) handleFinishQuestionEdit(session *discordgo.Session,
 }
 
 func (h *StandupHandler) handleAdminTriggerSummary(session *discordgo.Session, intr *discordgo.InteractionCreate) {
-    data := intr.ApplicationCommandData()
+	data := intr.ApplicationCommandData()
 
-    var standupName string
-    var targetUser *discordgo.User
-    days := 30
+	var standupName string
+	var targetUser *discordgo.User
+	days := 30
 
-    for _, opt := range data.Options {
-        switch opt.Name {
-        case "standup_name":
-            standupName = opt.StringValue()
-        case "user":
-            targetUser = opt.UserValue(session)
-        case "days":
-            days = int(opt.IntValue())
-        }
-    }
+	for _, opt := range data.Options {
+		switch opt.Name {
+		case "standup_name":
+			standupName = opt.StringValue()
+		case "user":
+			targetUser = opt.UserValue(session)
+		case "days":
+			days = int(opt.IntValue())
+		}
+	}
 
-    session.InteractionRespond(intr.Interaction, &discordgo.InteractionResponse{
-        Type: discordgo.InteractionResponseDeferredChannelMessageWithSource,
-        Data: &discordgo.InteractionResponseData{Flags: discordgo.MessageFlagsEphemeral},
-    })
+	session.InteractionRespond(intr.Interaction, &discordgo.InteractionResponse{
+		Type: discordgo.InteractionResponseDeferredChannelMessageWithSource,
+		Data: &discordgo.InteractionResponseData{Flags: discordgo.MessageFlagsEphemeral},
+	})
 
-    standupsToProcess, err := h.getTargetStandups(intr.GuildID, standupName, targetUser)
-    if err != nil {
-        session.InteractionResponseEdit(intr.Interaction, 
+	standupsToProcess, err := h.getTargetStandups(intr.GuildID, standupName, targetUser)
+	if err != nil {
+		session.InteractionResponseEdit(intr.Interaction,
 			&discordgo.WebhookEdit{Content: utils.Ptr("⛔ " + err.Error())})
-        return
-    }
+		return
+	}
 
-    embeds := h.buildSummaryEmbeds(session, standupsToProcess, targetUser, days)
-    if len(embeds) == 0 {
-        session.InteractionResponseEdit(intr.Interaction,
-            &discordgo.WebhookEdit{Content: utils.Ptr("No data found for the selected options.")})
-        return
-    }
+	embeds := h.buildSummaryEmbeds(session, standupsToProcess, targetUser, days)
+	if len(embeds) == 0 {
+		session.InteractionResponseEdit(intr.Interaction,
+			&discordgo.WebhookEdit{Content: utils.Ptr("No data found for the selected options.")})
+		return
+	}
 
-    notice := ""
-    if len(embeds) > 10 {
-        embeds = embeds[:10]
-        notice = "⚠️ *Showing the first 10 standups due to Discord's message limits.*"
-    }
+	notice := ""
+	if len(embeds) > 10 {
+		embeds = embeds[:10]
+		notice = "⚠️ *Showing the first 10 standups due to Discord's message limits.*"
+	}
 
-    session.InteractionResponseEdit(intr.Interaction, &discordgo.WebhookEdit{
-        Content: utils.Ptr(notice),
-        Embeds:  &embeds,
-    })
+	session.InteractionResponseEdit(intr.Interaction, &discordgo.WebhookEdit{
+		Content: utils.Ptr(notice),
+		Embeds:  &embeds,
+	})
 }
 
 func (h *StandupHandler) getTargetStandups(guildID, standupName string,
-    targetUser *discordgo.User) ([]models.Standup, error) {
+	targetUser *discordgo.User) ([]models.Standup, error) {
 
-    if standupName != "" {
-        st, err := h.StandupService.GetStandupByNameInGuild(standupName, guildID)
-        if err != nil {
-            return nil, fmt.Errorf("Standup not found in this server.")
-        }
-        return []models.Standup{st}, nil
-    }
+	if standupName != "" {
+		st, err := h.StandupService.GetStandupByNameInGuild(standupName, guildID)
+		if err != nil {
+			return nil, fmt.Errorf("Standup not found in this server.")
+		}
+		return []models.Standup{st}, nil
+	}
 
-    if targetUser != nil {
-        sts, err := h.StandupService.GetUserStandupsInGuild(targetUser.ID, guildID)
-        if err != nil || len(sts) == 0 {
-            return nil, fmt.Errorf("User is not part of any standups in this server.")
-        }
-        return sts, nil
-    }
+	if targetUser != nil {
+		sts, err := h.StandupService.GetUserStandupsInGuild(targetUser.ID, guildID)
+		if err != nil || len(sts) == 0 {
+			return nil, fmt.Errorf("User is not part of any standups in this server.")
+		}
+		return sts, nil
+	}
 
-    var allStandups []models.Standup
-    err := h.DB.Preload("Participants").Where("guild_id = ?", guildID).Find(&allStandups).Error
-    
-    if err != nil || len(allStandups) == 0 {
-        return nil, fmt.Errorf("No active standups found in this server.")
-    }
+	var allStandups []models.Standup
+	err := h.DB.Preload("Participants").Where("guild_id = ?", guildID).Find(&allStandups).Error
 
-    return allStandups, nil
+	if err != nil || len(allStandups) == 0 {
+		return nil, fmt.Errorf("No active standups found in this server.")
+	}
+
+	return allStandups, nil
 }
 
 func (h *StandupHandler) buildSummaryEmbeds(session *discordgo.Session,
@@ -729,10 +729,10 @@ func (h *StandupHandler) buildSummaryEmbeds(session *discordgo.Session,
 		}
 
 		for userID, stat := range stats {
-			ignored := max(int(totalDays) - (stat.Attended + stat.Skipped), 0)
+			ignored := max(int(totalDays)-(stat.Attended+stat.Skipped), 0)
 
-			statString := fmt.Sprintf("<@%s>\n✅ **Attended:** %d\n🌴 **Skipped:** %d\n👻 **Ignored:** %d", 
-                userID, stat.Attended, stat.Skipped, ignored)
+			statString := fmt.Sprintf("<@%s>\n✅ **Attended:** %d\n🌴 **Skipped:** %d\n👻 **Ignored:** %d",
+				userID, stat.Attended, stat.Skipped, ignored)
 
 			embed.Fields = append(embed.Fields, &discordgo.MessageEmbedField{
 				Name:   "\u200B",

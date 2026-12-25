@@ -96,7 +96,7 @@ func (s *Server) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		defer conn.Close()
 		for message := range client.Send {
 			if err := conn.WriteMessage(websocket.TextMessage, message); err != nil {
-				return 
+				return
 			}
 		}
 	}()

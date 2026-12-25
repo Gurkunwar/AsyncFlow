@@ -36,62 +36,62 @@ func (h *PollHandler) HandlePollEnd(session *discordgo.Session, intr *discordgo.
 		return
 	}
 	if err := h.Service.EndPoll(poll.ID); err != nil {
-        utils.RespondWithMessage(session, intr, fmt.Sprintf("❌ %v", err), true)
-        return
-    }
+		utils.RespondWithMessage(session, intr, fmt.Sprintf("❌ %v", err), true)
+		return
+	}
 
 	utils.RespondWithMessage(session, intr, "✅ **Poll has been successfully closed!**", true)
 }
 
 func (h *PollHandler) HandlePollDelete(session *discordgo.Session, intr *discordgo.InteractionCreate) {
-    if !utils.IsServerAdmin(intr) {
-        utils.RespondWithMessage(session, intr, "⛔ This command is reserved for Server Admins.", true)
-        return
-    }
+	if !utils.IsServerAdmin(intr) {
+		utils.RespondWithMessage(session, intr, "⛔ This command is reserved for Server Admins.", true)
+		return
+	}
 
-    poll, ok := h.fetchGuildPoll(session, intr)
-    if !ok {
-        return
-    }
+	poll, ok := h.fetchGuildPoll(session, intr)
+	if !ok {
+		return
+	}
 
-    if err := h.Service.DeletePoll(poll.ID); err != nil {
-        utils.RespondWithMessage(session, intr, fmt.Sprintf("❌ %v", err), true)
-        return
-    }
+	if err := h.Service.DeletePoll(poll.ID); err != nil {
+		utils.RespondWithMessage(session, intr, fmt.Sprintf("❌ %v", err), true)
+		return
+	}
 
-    utils.RespondWithMessage(session, intr, "🗑️ **Poll has been successfully deleted!**", true)
+	utils.RespondWithMessage(session, intr, "🗑️ **Poll has been successfully deleted!**", true)
 }
 
 func (h *PollHandler) HandlePollExport(session *discordgo.Session, intr *discordgo.InteractionCreate) {
-    if !utils.IsServerAdmin(intr) {
-        utils.RespondWithMessage(session, intr, "⛔ Admin only.", true)
-        return
-    }
+	if !utils.IsServerAdmin(intr) {
+		utils.RespondWithMessage(session, intr, "⛔ Admin only.", true)
+		return
+	}
 
-    poll, ok := h.fetchGuildPoll(session, intr)
-    if !ok {
-        return
-    }
-    csvData, err := h.Service.GenerateCSVExport(poll.ID)
-    if err != nil {
-        utils.RespondWithMessage(session, intr, fmt.Sprintf("❌ %v", err), true)
-        return
-    }
+	poll, ok := h.fetchGuildPoll(session, intr)
+	if !ok {
+		return
+	}
+	csvData, err := h.Service.GenerateCSVExport(poll.ID)
+	if err != nil {
+		utils.RespondWithMessage(session, intr, fmt.Sprintf("❌ %v", err), true)
+		return
+	}
 
-    file := &discordgo.File{
-        Name:        fmt.Sprintf("poll_results_%d.csv", poll.ID),
-        ContentType: "text/csv",
-        Reader:      strings.NewReader(csvData),
-    }
+	file := &discordgo.File{
+		Name:        fmt.Sprintf("poll_results_%d.csv", poll.ID),
+		ContentType: "text/csv",
+		Reader:      strings.NewReader(csvData),
+	}
 
-    session.InteractionRespond(intr.Interaction, &discordgo.InteractionResponse{
-        Type: discordgo.InteractionResponseChannelMessageWithSource,
-        Data: &discordgo.InteractionResponseData{
-            Content: "📊 **Here is your Excel/CSV Export!**",
-            Files:   []*discordgo.File{file},
-            Flags:   discordgo.MessageFlagsEphemeral,
-        },
-    })
+	session.InteractionRespond(intr.Interaction, &discordgo.InteractionResponse{
+		Type: discordgo.InteractionResponseChannelMessageWithSource,
+		Data: &discordgo.InteractionResponseData{
+			Content: "📊 **Here is your Excel/CSV Export!**",
+			Files:   []*discordgo.File{file},
+			Flags:   discordgo.MessageFlagsEphemeral,
+		},
+	})
 }
 
 func (h *PollHandler) handlePollList(session *discordgo.Session, intr *discordgo.InteractionCreate) {

@@ -38,8 +38,8 @@ func (s *StandupService) CheckAndTriggerStandups() {
 
 	for _, standup := range standups {
 		if len(standup.Participants) == 0 {
-            continue
-        }
+			continue
+		}
 
 		timeStr := standup.Time
 		if timeStr == "" {
@@ -65,15 +65,15 @@ func (s *StandupService) CheckAndTriggerStandups() {
 			}
 
 			loc, exists := tzCache[tz]
-            if !exists {
-                var err error
-                loc, err = time.LoadLocation(tz)
-                if err != nil {
-                    log.Printf("⚠️ Warning: Unknown timezone '%s' for user %s. Falling back to UTC.", tz, user.UserID)
-                    loc = time.UTC
-                }
-                tzCache[tz] = loc
-            }
+			if !exists {
+				var err error
+				loc, err = time.LoadLocation(tz)
+				if err != nil {
+					log.Printf("⚠️ Warning: Unknown timezone '%s' for user %s. Falling back to UTC.", tz, user.UserID)
+					loc = time.UTC
+				}
+				tzCache[tz] = loc
+			}
 
 			userLocalTime := time.Now().In(loc)
 
@@ -91,7 +91,7 @@ func (s *StandupService) CheckAndTriggerStandups() {
 
 				if result.Error != nil {
 					log.Printf("🔔 Pinging %s for standup: %s", user.UserID, standup.Name)
-					
+
 					channel, err := s.Session.UserChannelCreate(user.UserID)
 					if err == nil {
 						s.Session.ChannelMessageSend(channel.ID,

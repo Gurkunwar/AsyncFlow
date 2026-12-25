@@ -25,10 +25,10 @@ type PollOption struct {
 }
 
 type PollVote struct {
-	ID       uint `gorm:"primarykey"`
-	PollID   uint
-	OptionID uint
-	UserID   string
+	ID        uint `gorm:"primarykey"`
+	PollID    uint
+	OptionID  uint
+	UserID    string
 	CreatedAt time.Time
 }
 

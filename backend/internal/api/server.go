@@ -1,7 +1,6 @@
 package api
 
 import (
-	"log"
 	"net/http"
 
 	"github.com/Gurkunwar/asyncflow/internal/services"
@@ -37,14 +36,15 @@ func NewServer(db *gorm.DB,
 	}
 }
 
-func registerProtected(path string, handler http.HandlerFunc) {
-	http.HandleFunc(path, RateLimitMiddleware(AuthMiddleware(handler)))
-}
+func (s *Server) Routes() http.Handler {
+	mux := http.NewServeMux()
+	registerProtected := func(path string, handler http.HandlerFunc) {
+		mux.HandleFunc(path, RateLimitMiddleware(AuthMiddleware(handler)))
+	}
 
-func (s *Server) Routes() {
-	http.HandleFunc("/", RateLimitMiddleware(s.handleRoot))
-	http.HandleFunc("/api/auth/discord", RateLimitMiddleware(HandleDiscordLogin(s.DB)))
-	http.HandleFunc("/api/ws", s.HandleWebSocket)
+	mux.HandleFunc("/", RateLimitMiddleware(s.handleRoot))
+	mux.HandleFunc("/api/auth/discord", RateLimitMiddleware(HandleDiscordLogin(s.DB)))
+	mux.HandleFunc("/api/ws", s.HandleWebSocket)
 
 	registerProtected("/api/dashboard/stats", s.HandleGetDashboardStats)
 	registerProtected("/api/dashboard/poll-stats", s.HandleGetPollStats)
@@ -75,14 +75,8 @@ func (s *Server) Routes() {
 
 	registerProtected("/api/user/settings/get", s.HandleGetUserSettings)
 	registerProtected("/api/user/settings/update", s.HandleUpdateUserSettings)
-}
 
-func (s *Server) Start(port string) {
-	s.Routes()
-	log.Printf("🌐 API Server running on http://localhost%s", port)
-	if err := http.ListenAndServe(port, nil); err != nil {
-		log.Fatalf("HTTP server crashed: %v", err)
-	}
+	return withCORS(mux)
 }
 
 func (s *Server) GetDiscordMetadata(guildID, channelID string) (string, string) {

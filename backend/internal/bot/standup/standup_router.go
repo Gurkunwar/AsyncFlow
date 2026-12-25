@@ -58,9 +58,9 @@ func (h *StandupHandler) StandupRouter(session *discordgo.Session, intr *discord
 			h.handleStandupInfo(session, intr)
 			return true
 		case "admin-trigger-summary":
-            h.handleAdminTriggerSummary(session, intr)
-            return true
-        }
+			h.handleAdminTriggerSummary(session, intr)
+			return true
+		}
 
 	case discordgo.InteractionMessageComponent:
 		customID := intr.MessageComponentData().CustomID

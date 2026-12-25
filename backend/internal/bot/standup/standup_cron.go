@@ -111,7 +111,7 @@ func sendSummaryEmbed(session *discordgo.Session, standupName, channelID string,
 				displayName = discordUser.Username
 			}
 		} else {
-			displayName = fmt.Sprintf("User %s", userID[len(userID)-4:]) 
+			displayName = fmt.Sprintf("User %s", userID[len(userID)-4:])
 		}
 
 		embed.Fields = append(embed.Fields, &discordgo.MessageEmbedField{
