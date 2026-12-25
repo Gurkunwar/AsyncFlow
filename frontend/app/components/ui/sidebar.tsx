@@ -1030,7 +1030,7 @@ export function Sidebar({
               className="group/edge absolute inset-y-0 -right-[5px] z-10 w-[9px] cursor-ew-resize touch-none outline-none"
             >
               <span
-                className={`absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[color-mix(in_oklab,var(--foreground)_22%,transparent)] transition-opacity duration-200 group-hover/edge:opacity-100 group-focus-visible/edge:opacity-100 ${resizing ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[color-mix(in_oklab,var(--foreground)_22%,transparent)] transition-opacity duration-200 group-hover/edge:opacity-100 group-focus-visible/edge:bg-ring group-focus-visible/edge:opacity-100 ${resizing ? "opacity-100" : "opacity-0"}`}
               />
             </div>
           )}
