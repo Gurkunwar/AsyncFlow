@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": { "config": "", "css": "app/app.css", "baseColor": "neutral", "cssVariables": true },
+  "aliases": {
+    "components": "@/components/ui",
+    "ui": "@/components/ui",
+    "utils": "@/lib/utils",
+    "lib": "@/lib",
+    "hooks": "@/lib"
+  },
+  "iconLibrary": "lucide",
+  "registries": { "@hairline": "https://hairlineui.com/r/{name}.json" }
+}
