@@ -1,3 +1,4 @@
+import { NumberRoll } from "@/components/ui/number-roll";
 import { Skeleton } from "@/components/ui/skeleton";
 import { plural } from "@/lib/format";
 
@@ -20,7 +21,7 @@ export function WeekBars({ counts, unit, series }: { counts: number[]; unit: str
             </span>
             <span aria-hidden="true" className="flex min-h-0 w-full flex-1 flex-col items-center justify-end gap-1.5">
               <span className={`text-sm tabular-nums ${count ? "font-semibold" : "text-muted-foreground"}`}>{count}</span>
-              <span className={`w-full max-w-6 rounded-t-[4px] ${count ? fill[series] : "bg-border"}`} style={{ height: count ? `${(count / max) * 78}%` : 2 }} />
+              <span className={`w-full max-w-6 origin-bottom animate-grow-y rounded-t-[4px] ${count ? fill[series] : "bg-border"}`} style={{ height: count ? `${(count / max) * 78}%` : 2, animationDelay: `${i * 40}ms` }} />
             </span>
             <span aria-hidden="true" className="text-[13px] text-muted-foreground">
               {i === counts.length - 1 ? "Today" : name.slice(0, 3)}
@@ -37,7 +38,7 @@ export function RankedBars({ rows, unit, series }: { rows: { label: string; coun
   const max = Math.max(1, ...rows.map((row) => row.count));
   return (
     <ol className="flex flex-col gap-3 p-4">
-      {rows.map((row) => (
+      {rows.map((row, i) => (
         <li key={row.label}>
           <div className="flex justify-between gap-4 text-sm">
             <span className="truncate" title={row.label}>
@@ -46,7 +47,7 @@ export function RankedBars({ rows, unit, series }: { rows: { label: string; coun
             <span className="shrink-0 text-muted-foreground tabular-nums">{plural(row.count, unit)}</span>
           </div>
           <div aria-hidden="true" className="mt-1.5 h-1.5 rounded-full bg-hover">
-            <div className={`h-full rounded-full ${fill[series]}`} style={{ width: `${(row.count / max) * 100}%` }} />
+            <div className={`h-full origin-left animate-grow-x rounded-full ${fill[series]}`} style={{ width: `${(row.count / max) * 100}%`, animationDelay: `${i * 60}ms` }} />
           </div>
         </li>
       ))}
@@ -56,12 +57,12 @@ export function RankedBars({ rows, unit, series }: { rows: { label: string; coun
 
 export function Figures({ items, loading }: { items: [label: string, value: string | number | undefined][]; loading: boolean }) {
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4">
+    <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4">
       {items.map(([label, value]) => (
         <div key={label} className="flex flex-col-reverse justify-end gap-1 bg-surface p-4">
           <dt className="text-sm text-muted-foreground">{label}</dt>
           <dd className="text-2xl font-bold tracking-tight tabular-nums">
-            {loading ? <Skeleton width={56} height={24} /> : typeof value === "number" ? value.toLocaleString("en") : value || "None yet"}
+            {loading ? <Skeleton width={56} height={24} /> : typeof value === "number" ? <NumberRoll value={value} from={0} locales="en" /> : value || "None yet"}
           </dd>
         </div>
       ))}

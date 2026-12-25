@@ -30,6 +30,7 @@ export const api = createApi({
   tagTypes: ["Standups", "Standup", "History", "Polls", "Poll", "Settings"],
   endpoints: (build) => ({
     dashboardStats: build.query<T.DashboardStats, void>({ query: () => "dashboard/stats" }),
+    today: build.query<T.TodayTeam[], void>({ query: () => "dashboard/today", transformResponse: list<T.TodayTeam> }),
     pollDashboardStats: build.query<T.PollDashboardStats, void>({ query: () => "dashboard/poll-stats" }),
 
     guilds: build.query<T.Guild[], void>({ query: () => "user-guilds", transformResponse: list<T.Guild> }),
@@ -89,6 +90,16 @@ export const api = createApi({
         body: { standup_id: Number(standupId), user_id: userId },
         responseHandler: "text",
       }),
+      // Show the change at once, and take it back if the server says no.
+      async onQueryStarted({ standupId, userId, enrolled }, { dispatch, queryFulfilled }) {
+        const change = dispatch(
+          api.util.updateQueryData("standup", standupId, (standup) => {
+            const others = (standup.participants ?? []).filter((person) => person.user_id !== userId);
+            standup.participants = enrolled ? [...others, { user_id: userId, username: "", avatar: "" }] : others;
+          }),
+        );
+        await queryFulfilled.catch(change.undo);
+      },
       invalidatesTags: (_result, _error, { standupId }) => [{ type: "Standup", id: standupId }],
     }),
 

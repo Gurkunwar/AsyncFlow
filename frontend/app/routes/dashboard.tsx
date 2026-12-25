@@ -5,7 +5,9 @@ import { EmptyState, ErrorState, LoadingRows, PageHeader, panel, PanelHeader } f
 import { Person } from "@/components/person";
 import { Tabs } from "@/components/ui/tabs";
 import { Figures, RankedBars, WeekBars } from "@/features/dashboard/charts";
-import { relativeTime } from "@/lib/format";
+import { GettingStarted } from "@/features/dashboard/getting-started";
+import { Today } from "@/features/dashboard/today";
+import { busiestDay, relativeTime } from "@/lib/format";
 import { appMeta } from "@/lib/meta";
 import type { DashboardStats, PollDashboardStats } from "@/lib/types";
 import { useLiveUpdates } from "@/lib/use-live-updates";
@@ -21,16 +23,20 @@ export default function Dashboard() {
   const [params, update] = useQueryState();
   const view = params.get("view") === "polls" ? "polls" : "standups";
   const standups = api.useDashboardStatsQuery(undefined, { skip: view !== "standups", refetchOnMountOrArgChange: true });
+  const today = api.useTodayQuery(undefined, { skip: view !== "standups", refetchOnMountOrArgChange: true, refetchOnFocus: true });
   const polls = api.usePollDashboardStatsQuery(undefined, { skip: view !== "polls", refetchOnMountOrArgChange: true });
 
   const current = view === "standups" ? standups : polls;
   const { refetch } = current;
+  const { refetch: refetchToday } = today;
   const live = useLiveUpdates(
     useCallback(
       (type: string) => {
-        if (type === (view === "standups" ? "NEW_STANDUP_REPORT" : "NEW_POLL_VOTE")) refetch();
+        if (type !== (view === "standups" ? "NEW_STANDUP_REPORT" : "NEW_POLL_VOTE")) return;
+        refetch();
+        if (view === "standups") refetchToday();
       },
-      [view, refetch],
+      [view, refetch, refetchToday],
     ),
   );
 
@@ -57,7 +63,11 @@ export default function Dashboard() {
           <ErrorState error={current.error} what="your dashboard" onRetry={refetch} />
         </div>
       ) : view === "standups" ? (
-        <StandupOverview stats={standups.data} loading={standups.isLoading} />
+        <>
+          <GettingStarted stats={standups.data} />
+          {standups.data?.total_teams !== 0 && <Today {...today} />}
+          <StandupOverview stats={standups.data} loading={standups.isLoading} />
+        </>
       ) : (
         <PollOverview stats={polls.data} loading={polls.isLoading} />
       )}
@@ -68,6 +78,22 @@ export default function Dashboard() {
 function StandupOverview({ stats, loading }: { stats?: DashboardStats; loading: boolean }) {
   const blockers = stats?.blockers ?? [];
   const teams = stats?.breakdown_data ?? [];
+  if (stats?.total_teams === 0) {
+    return (
+      <div className={panel}>
+        <EmptyState
+          title="No standups yet"
+          action={
+            <Link to="/standups/new" className={buttonClass()}>
+              Create a standup
+            </Link>
+          }
+        >
+          Create one, and this page shows who has answered, who is next and who is stuck.
+        </EmptyState>
+      </div>
+    );
+  }
   return (
     <>
       <Figures
@@ -76,7 +102,7 @@ function StandupOverview({ stats, loading }: { stats?: DashboardStats; loading: 
           ["Answers in 7 days", stats?.recent_reports],
           ["Teams", stats?.total_teams],
           ["People taking part", stats?.total_members],
-          ["Busiest day", stats?.busiest_day],
+          ["Busiest day", busiestDay(stats?.weekly_data)],
         ]}
       />
       <div className={layout}>
@@ -87,7 +113,7 @@ function StandupOverview({ stats, loading }: { stats?: DashboardStats; loading: 
           ) : blockers.length ? (
             <ul>
               {blockers.map((blocker) => (
-                <li key={blocker.id} className="border-t border-border/60 px-4 py-3.5 first:border-t-0">
+                <li key={blocker.id} className="animate-rise border-t border-border/60 px-4 py-3.5 first:border-t-0">
                   <div className="flex items-center justify-between gap-4 text-sm">
                     <Person id={blocker.user_id} name={blocker.user} avatar={blocker.avatar} />
                     <span className="shrink-0 text-muted-foreground tabular-nums">{relativeTime(blocker.created_at)}</span>
@@ -97,17 +123,6 @@ function StandupOverview({ stats, loading }: { stats?: DashboardStats; loading: 
                 </li>
               ))}
             </ul>
-          ) : stats?.total_teams === 0 ? (
-            <EmptyState
-              title="No standups yet"
-              action={
-                <Link to="/standups/new" className={buttonClass()}>
-                  Create a standup
-                </Link>
-              }
-            >
-              Create one, and answers that sound like a blocker will show up here.
-            </EmptyState>
           ) : (
             <EmptyState title="Nobody is blocked">Answers with words like “stuck” or “waiting” show up here.</EmptyState>
           )}
@@ -142,7 +157,7 @@ function PollOverview({ stats, loading }: { stats?: PollDashboardStats; loading:
           ["Votes cast", stats?.total_votes],
           ["Polls", stats?.total_polls],
           ["Open now", stats?.active_polls],
-          ["Busiest day", stats?.busiest_day],
+          ["Busiest day", busiestDay(stats?.weekly_data)],
         ]}
       />
       <div className={layout}>
@@ -154,7 +169,7 @@ function PollOverview({ stats, loading }: { stats?: PollDashboardStats; loading:
             <ul>
               {recent.map((poll) => (
                 <li key={poll.id} className="border-t border-border/60 first:border-t-0">
-                  <Link to={`/polls/${poll.id}`} className="flex items-baseline justify-between gap-4 px-4 py-3.5 hover:bg-hover focus-visible:-outline-offset-2">
+                  <Link viewTransition to={`/polls/${poll.id}`} className="flex items-baseline justify-between gap-4 px-4 py-3.5 hover:bg-hover focus-visible:-outline-offset-2">
                     <span className="min-w-0">
                       <span className="block font-medium break-words">{poll.question}</span>
                       <span className="text-sm text-muted-foreground">{poll.is_active ? "Open" : "Closed"}</span>

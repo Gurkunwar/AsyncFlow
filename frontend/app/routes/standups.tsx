@@ -1,9 +1,10 @@
 import { Plus } from "lucide-react";
 import { Link } from "react-router";
 import { Button, buttonClass } from "@/components/button";
-import { DataTable } from "@/components/data-table";
+import { DataTable, rowLink } from "@/components/data-table";
 import { ListFilters, useListQuery } from "@/components/list-filters";
 import { ConfirmButton, EmptyState, ErrorState, LoadingRows, PageHeader, Pager, panel } from "@/components/page";
+import { Avatar } from "@/components/ui/avatar";
 import { formatTime } from "@/lib/format";
 import { appMeta } from "@/lib/meta";
 import { api } from "@/store/api";
@@ -38,8 +39,10 @@ export default function Standups() {
               {
                 label: "Name",
                 cell: (row) => (
-                  <Link to={`/standups/${row.id}`} className="rounded-sm text-[15px] font-semibold hover:underline hover:underline-offset-4">
-                    {row.name}
+                  <Link viewTransition to={`/standups/${row.id}`} className={rowLink}>
+                    <span className="flex items-center gap-2.5">
+                      <Avatar aria-hidden="true" name={row.name} shape="square" size="sm" /> {row.name}
+                    </span>
                   </Link>
                 ),
               },

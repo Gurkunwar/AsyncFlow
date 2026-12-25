@@ -1,5 +1,6 @@
 /* Hallmark · AsyncFlow · existing brand theme, dark only · pages: / and /how-its-built · app screens: everything behind the login · shape: app screen, sidebar shell */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the palette and Inter are the owner's brand and stay; variety comes from demos you can operate */
+/* Hallmark · waive 72 · the slash command list scrolls, so rows below its edge are meant to be cut */
 /* Hallmark · waive 26b · files that hold only links or read-only figures · disabled and pressed states live in components/button.tsx */
 
 @import "tailwindcss";
@@ -8,7 +9,7 @@
 /* Dark only: components written with dark: variants always use them. */
 @custom-variant dark (&);
 
-/* The palette from CLAUDE.md. Components read the shadcn names below it. */
+/* The palette. Components read the shadcn names below it. */
 :root {
   color-scheme: dark;
 
@@ -33,6 +34,8 @@
   --danger-text: #ff7075;
   --warning: #faa61a;
   --support: #ffdd00;
+  --map-night: #41434b;
+  --map-day: color-mix(in oklab, var(--standup) 70%, var(--ink));
 
   --background: var(--canvas);
   --foreground: var(--ink);
@@ -114,6 +117,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -123,11 +128,62 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  --color-map-night: var(--map-night);
+  --color-map-day: var(--map-day);
+
+  /* One curve everywhere. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-rise: rise 420ms var(--ease-out) backwards;
+  --animate-grow-x: grow-x 700ms var(--ease-out) backwards;
+  --animate-grow-y: grow-y 700ms var(--ease-out) backwards;
+  --animate-pop: pop 320ms var(--ease-out) backwards;
+  --animate-ping-once: ping-once 900ms var(--ease-out) 2;
+  --animate-typing: typing 900ms ease-in-out infinite;
+
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-2xl: 16px;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+  @keyframes ping-once {
+    to {
+      opacity: 0;
+      scale: 2.6;
+    }
+  }
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.4;
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
   @keyframes ui-skeleton {
   from {
     transform: translateX(-100%);
@@ -205,5 +261,78 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Moving between dashboard pages is a short cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* A slider whose track fills to --fill. */
+@utility range {
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  --track: linear-gradient(to right, var(--ink) var(--fill, 50%), var(--line) var(--fill, 50%));
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+  }
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 4px solid var(--brand);
+  }
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 4px solid var(--brand);
+  }
+}
+
+/* A city's day from midnight to midnight, twice. */
+@utility daylight {
+  --night: var(--canvas);
+  --day: color-mix(in oklab, var(--standup) 42%, var(--surface));
+  --edge: color-mix(in oklab, var(--warning) 62%, var(--surface));
+  background: linear-gradient(to right, var(--night) 20%, var(--edge) 26%, var(--day) 34%, var(--day) 66%, var(--edge) 74%, var(--night) 82%) 0 0 / 50% 100%;
+}
+
+/* Sections rise a little as they scroll in. No script, and browsers without it just show them. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: rise-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(40px);
   }
 }

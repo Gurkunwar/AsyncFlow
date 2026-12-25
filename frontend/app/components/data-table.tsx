@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+/** For the link that names a row: the whole row opens it. */
+export const rowLink = "rounded-sm text-[15px] font-semibold after:absolute after:inset-0";
+
 /** A table on wide screens. On phones each row becomes a block with its labels. */
 export function DataTable<T extends { id: number | string }>({
   caption,
@@ -26,11 +29,11 @@ export function DataTable<T extends { id: number | string }>({
       </thead>
       <tbody className="max-md:block">
         {rows.map((row) => (
-          <tr key={row.id} className="border-t border-border/60 transition-colors duration-150 hover:bg-hover max-md:block max-md:py-3 max-md:first:border-t-0">
+          <tr key={row.id} className="relative border-t border-border/60 transition-colors duration-150 hover:bg-hover max-md:block max-md:py-3 max-md:first:border-t-0">
             {columns.map((column, i) => (
               <td
                 key={column.label}
-                className={`px-4 py-2.5 max-md:flex max-md:items-center max-md:justify-between max-md:gap-6 max-md:py-1 max-md:text-left! ${column.className ?? ""}`}
+                className={`px-4 py-2.5 max-md:flex max-md:items-center max-md:justify-between max-md:gap-6 max-md:py-1 max-md:text-left! ${column.hideLabel ? "relative" : ""} ${column.className ?? ""}`}
               >
                 {i > 0 && !column.hideLabel && <span className="shrink-0 text-muted-foreground md:hidden">{column.label}</span>}
                 {column.cell(row)}

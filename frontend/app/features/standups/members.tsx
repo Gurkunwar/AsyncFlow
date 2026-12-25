@@ -11,15 +11,16 @@ const PAGE = 50;
 
 export function Members({ standup, canEdit }: { standup: Standup; canEdit: boolean }) {
   const { data: members = [], isLoading, isError, error, refetch } = api.useGuildMembersQuery(standup.guild_id);
-  const [setMember, change] = api.useSetMemberMutation();
+  const [setMember] = api.useSetMemberMutation();
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(PAGE);
 
   const enrolled = new Set(standup.participants?.map((person) => person.user_id));
+  // People keep their place in the list when they are added or removed.
+  const [enrolledFirst] = useState(enrolled);
   const found = members
     .filter((member) => member.username.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => Number(enrolled.has(b.id)) - Number(enrolled.has(a.id)));
-  const busyId = change.isLoading ? change.originalArgs?.userId : undefined;
+    .sort((a, b) => Number(enrolledFirst.has(b.id)) - Number(enrolledFirst.has(a.id)));
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -44,7 +45,6 @@ export function Members({ standup, canEdit }: { standup: Standup; canEdit: boole
                     variant={isIn ? "ghost" : "secondary"}
                     className="w-20"
                     aria-label={isIn ? `Remove ${member.username}` : `Add ${member.username}`}
-                    disabled={busyId === member.id}
                     onClick={() =>
                       setMember({ standupId: String(standup.ID), userId: member.id, enrolled: !isIn })
                         .unwrap()

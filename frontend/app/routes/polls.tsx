@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { Link } from "react-router";
 import { Button, buttonClass } from "@/components/button";
-import { DataTable } from "@/components/data-table";
+import { DataTable, rowLink } from "@/components/data-table";
 import { ListFilters, useListQuery } from "@/components/list-filters";
 import { ConfirmButton, EmptyState, ErrorState, LoadingRows, PageHeader, Pager, panel } from "@/components/page";
 import { appMeta } from "@/lib/meta";
@@ -37,12 +37,12 @@ export default function Polls() {
               {
                 label: "Question",
                 cell: (row) => (
-                  <Link to={`/polls/${row.id}`} className="rounded-sm text-[15px] font-semibold break-words hover:underline hover:underline-offset-4">
+                  <Link viewTransition to={`/polls/${row.id}`} className={`${rowLink} break-words`}>
                     {row.question}
                   </Link>
                 ),
               },
-              { label: "Status", cell: (row) => (row.is_active ? "Open" : <span className="text-muted-foreground">Closed</span>) },
+              { label: "Status", cell: (row) => (row.is_active ? <span className="font-semibold text-success-text">Open</span> : <span className="text-muted-foreground">Closed</span>) },
               { label: "Channel", cell: (row) => <span className="truncate">#{row.channel_name}</span> },
               { label: "Server", cell: (row) => row.guild_name },
               { label: "Created by", cell: (row) => row.creator_name || "Unknown" },

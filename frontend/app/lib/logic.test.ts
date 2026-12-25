@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { findBlocker } from "./blockers";
 import { toCsv } from "./csv";
-import { avatarUrl, formatTime, relativeTime } from "./format";
+import { avatarUrl, busiestDay, formatTime, relativeTime } from "./format";
 import { checkState, inviteUrl, loginUrl } from "./oauth";
+import { sunLatitude, sunLongitude, terminator } from "./sun";
 import { promptHourUtc } from "./timezones";
+import { statusAt, teamSummary } from "./today";
+import type { TodayPerson } from "./types";
 
 describe("findBlocker", () => {
   test("flags an answer with a blocker word", () => {
@@ -96,4 +99,64 @@ describe("promptHourUtc", () => {
   test("follows daylight saving", () => {
     expect(promptHourUtc("America/New_York", 9, new Date("2026-07-15T00:00:00Z"))).toBe(13);
   });
+});
+
+describe("daylight", () => {
+  const winter = new Date("2026-12-21T00:00:00Z");
+  /** Is the sun up, by the textbook altitude formula? */
+  const sunIsUp = (lat: number, fromNoon: number, sunLat: number) => {
+    const [a, b, c] = [lat, sunLat, fromNoon].map((degrees) => (degrees * Math.PI) / 180) as [number, number, number];
+    return Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos(c) > 0;
+  };
+
+  test("puts the sun over the tropics at the solstices and the equator between them", () => {
+    expect(sunLatitude(winter)).toBeCloseTo(-23.4, 1);
+    expect(sunLatitude(new Date("2026-06-21T00:00:00Z"))).toBeCloseTo(23.4, 1);
+    expect(Math.abs(sunLatitude(new Date("2026-03-21T00:00:00Z")))).toBeLessThan(1);
+  });
+  test("moves noon west by 15 degrees an hour", () => {
+    expect(sunLongitude(12)).toBe(0);
+    expect(sunLongitude(17)).toBe(-75);
+  });
+  test("draws the edge where the sun sets", () => {
+    for (const sunLat of [-23.4, 12]) {
+      for (const fromNoon of [0, 40, 100, 170]) {
+        const edge = terminator(fromNoon, sunLat);
+        expect(sunIsUp(edge + 1, fromNoon, sunLat)).toBe(sunLat > 0);
+        expect(sunIsUp(edge - 1, fromNoon, sunLat)).toBe(sunLat < 0);
+      }
+    }
+  });
+});
+
+describe("today", () => {
+  const now = new Date("2026-12-25T12:00:00Z");
+  const person = (username: string, hour: number, status: TodayPerson["status"]): TodayPerson => ({
+    user_id: username,
+    username,
+    avatar: "",
+    asks_at: `2026-12-25T${String(hour).padStart(2, "0")}:00:00Z`,
+    status,
+  });
+  const time = new Date("2026-12-25T15:00:00Z").toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
+
+  test("names the people who have not answered", () => {
+    expect(teamSummary([person("a", 9, "answered"), person("b", 9, "waiting"), person("c", 15, "later")], now)).toBe("Waiting for b");
+    expect(teamSummary(["a", "b", "c", "d"].map((name) => person(name, 9, "waiting")), now)).toBe("Waiting for a, b, and 2 more");
+  });
+  test("counts somebody as waiting once their time has come, without asking the server", () => {
+    expect(statusAt(person("a", 11, "later"), now)).toBe("waiting");
+    expect(statusAt(person("a", 13, "later"), now)).toBe("later");
+  });
+  test("says who is next, or that everyone is done", () => {
+    expect(teamSummary([person("a", 9, "answered"), person("c", 15, "later")], now)).toBe(`Next is c at ${time}`);
+    expect(teamSummary([person("a", 9, "answered"), person("b", 9, "skipped")], now)).toBe("Everyone is done");
+  });
+});
+
+test("names the busiest day of the past week", () => {
+  const friday = new Date(2026, 11, 25);
+  expect(busiestDay([1, 0, 14, 17, 15, 13, 12], friday)).toBe("Tuesday");
+  expect(busiestDay([0, 0, 0, 0, 0, 0, 0], friday)).toBeUndefined();
+  expect(busiestDay(null, friday)).toBeUndefined();
 });

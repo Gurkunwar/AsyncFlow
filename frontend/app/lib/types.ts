@@ -83,6 +83,15 @@ export type DashboardStats = {
   blockers: Blocker[] | null;
 };
 
+export type TodayPerson = {
+  user_id: string;
+  username: string;
+  avatar: string;
+  asks_at: string;
+  status: "answered" | "skipped" | "waiting" | "later";
+};
+export type TodayTeam = { id: number; name: string; people: TodayPerson[] };
+
 export type PollDashboardStats = {
   total_polls: number;
   active_polls: number;

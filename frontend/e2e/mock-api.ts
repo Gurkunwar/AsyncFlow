@@ -19,6 +19,10 @@ const page = <T>(data: T[]) => ({ data, total_count: data.length, page: 1, total
 /** The past seven days, oldest first, from a count per weekday (Sunday first), so chart and totals agree. */
 const week = (perWeekday: number[]) => Array.from({ length: 7 }, (_, i) => perWeekday[(new Date().getDay() + 1 + i) % 7]!);
 
+/** A moment some hours from now, on the half hour like a real standup. */
+const inHours = (hours: number) => new Date(Math.round(Date.now() / 1_800_000 + hours * 2) * 1_800_000).toISOString();
+const asked = (person: number, hours: number, status: string) => ({ user_id: people[person]!.id, username: people[person]!.username, avatar: "", asks_at: inHours(hours), status });
+
 const questions = ["What did you accomplish yesterday?", "What will you do today?", "Are you stuck anywhere?"];
 
 const standups = [
@@ -101,6 +105,11 @@ const replies: Record<string, unknown> = {
     ],
     recent_polls: polls.map(({ id, question, is_active }) => ({ id, question, is_active, created_at: ago(id === 7 ? 3 : 60) })),
   },
+  "dashboard/today": [
+    { id: 1, name: "Backend daily", people: [asked(4, -7, "answered"), asked(0, -2, "answered"), asked(3, -2, "waiting"), asked(1, 3, "later"), asked(2, 6, "later")] },
+    { id: 4, name: "Friday retro", people: [asked(5, 4, "later"), asked(3, 4, "later"), asked(1, 9, "later")] },
+    { id: 2, name: "Mobile daily", people: [asked(6, -10, "answered"), asked(4, -6, "answered"), asked(0, -1, "answered"), asked(5, -1, "skipped")] },
+  ],
   "user-guilds": [
     { id: "g1", name: "Northwind", bot_present: true },
     { id: "g2", name: "Side project", bot_present: true },

@@ -31,6 +31,10 @@ export interface AvatarProps extends Omit<React.HTMLAttributes<HTMLSpanElement>,
 const PX: Record<AvatarSize, number> = { xs: 20, sm: 28, md: 36, lg: 48 };
 const STATUS: Record<AvatarStatus, string> = { online: "bg-emerald-500", away: "bg-amber-500", busy: "bg-red-500", offline: "bg-muted-foreground/50" };
 
+const FILLS = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5", "bg-chart-6", "bg-chart-7"];
+/** The same name always gets the same colour. */
+const fillFor = (name: string) => FILLS[[...name].reduce((hash, char) => (hash * 31 + char.codePointAt(0)!) % 9973, 0) % FILLS.length]!;
+
 export function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
@@ -51,8 +55,8 @@ export function Avatar({ name, src, size = "md", status, shape = "circle", class
       style={{ width: px, height: px, ...style }}
       {...props}
     >
-      <span className={`absolute inset-0 flex items-center justify-center overflow-hidden bg-muted font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] ${radius}`} style={{ fontSize: Math.round(px * 0.38) }}>
-        {initials(name)}
+      <span className={`absolute inset-0 flex items-center justify-center overflow-hidden font-semibold text-canvas ${ready ? "bg-muted" : fillFor(name)} ${radius}`} style={{ fontSize: Math.round(px * 0.38) }}>
+        {!ready && initials(name)}
         {src && (
           <img
             src={src}

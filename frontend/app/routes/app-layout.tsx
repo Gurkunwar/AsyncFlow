@@ -3,6 +3,7 @@ import { Coffee, History, LayoutDashboard, LogOut, MessagesSquare, Settings, Vot
 import type { AnchorHTMLAttributes } from "react";
 import { Link, Outlet, redirect, useLocation, useNavigate } from "react-router";
 import type { Route } from "./+types/app-layout";
+import { CommandMenu } from "@/components/command-menu";
 import { Sidebar, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toast-stack";
 import { links } from "@/content/site";
@@ -25,12 +26,16 @@ const nav = [
 const footer = [{ id: "coffee", label: "Buy me a coffee", icon: Coffee, href: links.coffee }];
 
 function NavLink({ href = "", ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return href.startsWith("http") ? <a href={href} target="_blank" rel="noopener noreferrer" {...props} /> : <Link to={href} {...props} />;
+  return href.startsWith("http") ? <a href={href} target="_blank" rel="noopener noreferrer" {...props} /> : <Link viewTransition to={href} {...props} />;
 }
 
 export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const logOut = () => {
+    clearSession();
+    navigate("/");
+  };
 
   return (
     <ApiProvider api={api}>
@@ -52,16 +57,14 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
             label: "Log out",
             icon: <LogOut className="size-4" />,
             destructive: true,
-            onSelect: () => {
-              clearSession();
-              navigate("/");
-            },
+            onSelect: logOut,
           },
         ]}
       >
         <div className="flex h-dvh min-w-0 flex-col bg-raised">
           <div className="flex h-12 shrink-0 items-center gap-2 border-b border-canvas px-3">
             <SidebarTrigger />
+            <CommandMenu pages={nav} onLogOut={logOut} />
           </div>
           <main className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-8">
