@@ -48,6 +48,7 @@ func (s *Server) Routes() http.Handler {
 
 	registerProtected("/api/dashboard/stats", s.HandleGetDashboardStats)
 	registerProtected("/api/dashboard/poll-stats", s.HandleGetPollStats)
+	registerProtected("/api/dashboard/today", s.HandleGetToday)
 
 	registerProtected("/api/user-guilds", s.HandleGetUserGuilds)
 	registerProtected("/api/guild-channels", s.HandleGetGuildChannels)

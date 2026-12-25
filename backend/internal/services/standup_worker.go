@@ -41,21 +41,10 @@ func (s *StandupService) CheckAndTriggerStandups() {
 			continue
 		}
 
-		timeStr := standup.Time
-		if timeStr == "" {
-			timeStr = "09:00"
-		}
-
-		var targetHour, targetMinute int
-		_, err := fmt.Sscanf(timeStr, "%d:%d", &targetHour, &targetMinute)
+		targetHour, targetMinute, activeDays, err := Schedule(standup)
 		if err != nil {
-			log.Printf("Invalid time format for standup %s: %s", standup.Name, timeStr)
+			log.Printf("Invalid time format for standup %s: %s", standup.Name, standup.Time)
 			continue
-		}
-
-		activeDays := standup.Days
-		if activeDays == "" {
-			activeDays = "Monday,Tuesday,Wednesday,Thursday,Friday"
 		}
 
 		for _, user := range standup.Participants {
