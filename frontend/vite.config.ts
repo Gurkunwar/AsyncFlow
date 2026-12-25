@@ -23,5 +23,7 @@ const previewLikeVercel: Plugin = {
 export default defineConfig({
   plugins: [tailwindcss(), !process.env.VITEST && reactRouter(), previewLikeVercel],
   resolve: { tsconfigPaths: true },
+  // React and the router in one file: it compresses better than six, and stays cached between releases.
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: "react", test: /node_modules\/(react|react-dom|react-router|scheduler)\// }] } } } },
   test: { include: ["app/**/*.test.ts"] },
 });
