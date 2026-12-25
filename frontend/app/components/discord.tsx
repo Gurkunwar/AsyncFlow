@@ -16,10 +16,10 @@ export function Channel({ name, detail, children }: { name: ReactNode; detail?: 
 
 const AVATARS: Record<string, string> = { SarahP: "bg-chart-1", MikeT: "bg-chart-7", AlexDev: "bg-poll", You: "bg-standup" };
 
-export function Message({ from, time, children }: { from: string; time: string; children: ReactNode }) {
+export function Message({ from, time, arriving, children }: { from: string; time: string; arriving?: boolean; children: ReactNode }) {
   const bot = from === "AsyncFlow";
   return (
-    <div className="flex gap-3">
+    <div className={`flex gap-3 ${arriving ? "animate-rise" : ""}`}>
       {bot ? (
         <img src="/asyncflow-logo.svg" alt="" width={40} height={40} className="size-10 shrink-0 rounded-full" />
       ) : (

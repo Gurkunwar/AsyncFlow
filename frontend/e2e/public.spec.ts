@@ -45,6 +45,52 @@ test("a visitor can answer the demo standup", async ({ page }) => {
   await expect(demo.getByText("You skipped the standup today.")).toBeVisible();
 });
 
+test("a visitor can move the day and see who has answered", async ({ page }) => {
+  await page.goto("/");
+  const day = page.getByRole("group", { name: "A day for a team of five in five cities" });
+  // Nothing moves by itself for people who asked for less motion.
+  await expect(day.getByRole("button", { name: "Play the day" })).toBeVisible();
+  await expect(day.getByText("3 of 5 in")).toBeVisible();
+  await day.getByRole("slider", { name: "Time of day" }).fill("23");
+  await expect(day.getByText("5 of 5 in")).toBeVisible();
+  await expect(day.getByRole("slider")).toHaveAttribute("aria-valuetext", "23:00 UTC");
+  await day.getByRole("slider").fill("0");
+  await expect(day.getByText("A new day starts")).toBeVisible();
+});
+
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test("the day plays until it is paused", async ({ page }) => {
+    await page.goto("/");
+    const slider = page.getByRole("slider", { name: "Time of day" });
+    const start = Number(await slider.inputValue());
+    await expect.poll(async () => Number(await slider.inputValue())).not.toBe(start);
+    await page.getByRole("button", { name: "Pause the day" }).click();
+    const stopped = await slider.inputValue();
+    await page.waitForTimeout(300);
+    expect(await slider.inputValue()).toBe(stopped);
+  });
+});
+
+test("a visitor can compare one meeting with asking everyone in their morning", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("slider", { name: "Standup time" }).fill("10");
+  await expect(page.getByText("Everyone is asked at 10:00 AM, five different moments.")).toBeVisible();
+  await page.getByText("One meeting for all").click();
+  await expect(page.getByText(/^Set for New York\. .*Tokyo.* should be asleep\.$/)).toBeVisible();
+});
+
+test("a visitor can set up a standup and look up a command", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Retrospective", { exact: true }).click();
+  await expect(page.getByText("What went well this week?")).toBeVisible();
+  for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) await page.getByRole("checkbox", { name: day }).uncheck({ force: true });
+  await expect(page.getByText("Never asks")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Find a command" }).fill("/timez");
+  await expect(page.getByRole("region", { name: "Slash commands" }).getByRole("term")).toHaveText(["/timezone"]);
+});
+
 test("a visitor can vote in the demo poll", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("radio", { name: /Jira integration/ }).check();

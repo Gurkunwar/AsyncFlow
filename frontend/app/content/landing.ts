@@ -1,6 +1,13 @@
 export const hero = {
   title: ["Kill the sync meetings.", "Embrace AsyncFlow."],
-  lead: "Standups and polls inside your Discord server, on everyone’s own clock.",
+  lead: "A Discord bot for standups and polls. It asks each teammate at 9:00 on their own clock.",
+  team: [
+    { name: "Yuki", city: "Tokyo", zone: "Asia/Tokyo", lat: 35.7, lon: 139.7, color: "bg-chart-6", answer: "Merged the export fix." },
+    { name: "Priya", city: "Mumbai", zone: "Asia/Kolkata", lat: 19.1, lon: 72.9, color: "bg-chart-7", answer: "Writing tests for the importer." },
+    { name: "Alex", city: "London", zone: "Europe/London", lat: 51.5, lon: -0.1, color: "bg-poll", answer: "Reviewing PR #142." },
+    { name: "Mike", city: "New York", zone: "America/New_York", lat: 40.7, lon: -74, color: "bg-standup", answer: "Stuck on the staging database." },
+    { name: "Sarah", city: "San Francisco", zone: "America/Los_Angeles", lat: 37.8, lon: -122.4, color: "bg-chart-1", answer: "Fixed the login redirect." },
+  ],
 };
 
 /** The default "Daily Agile Scrum" template, answered the way the product shows it. */
@@ -28,11 +35,19 @@ export const timezones = {
 
 export const routines = {
   title: "The bot does the asking",
+  body: "This is how it goes in Discord. Go on, answer it.",
+  points: [
+    ["Days off", "One button skips today, and the report says so."],
+    ["One thread a day", "Answers come in by direct message and land in a single dated thread."],
+  ],
+};
+
+export const rules = {
+  title: "Your questions, on your days",
+  shortNames: { daily_scrum: "Scrum", weekly_retro: "Retrospective", mental_health: "Workload" },
   points: [
     ["Your questions", "Start from a scrum, retrospective or workload template, or write up to five of your own."],
     ["Your days", "Pick the time and the weekdays once. No more manual pings."],
-    ["Days off", "One button skips today, and the report says so."],
-    ["One thread a day", "Answers come in by direct message and land in a single dated thread."],
   ],
 };
 
@@ -47,9 +62,14 @@ export const polls = {
   ],
 };
 
+export const chat = {
+  title: "Or never leave Discord",
+  body: "Run standups and polls from chat. Here is every command and what it does.",
+};
+
 export const dashboard = {
   title: "Blockers don’t get buried in chat",
-  body: "The dashboard pulls out answers that sound like a blocker, keeps every report searchable, and exports any page of it to CSV.",
+  body: "The dashboard shows who has answered and who is next, pulls out answers that sound like a blocker, keeps every report searchable, and exports any page of it to CSV.",
   caption: "The dashboard, with sample data",
 };
 

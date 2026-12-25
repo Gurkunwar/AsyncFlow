@@ -2,9 +2,11 @@ import { redirect, useSearchParams } from "react-router";
 import { Button } from "@/components/button";
 import { DiscordIcon } from "@/components/logo";
 import { SiteLayout } from "@/components/site";
+import { WorldMap } from "@/components/world-map";
 import { pageMeta } from "@/lib/meta";
 import { loginUrl } from "@/lib/oauth";
 import { getToken } from "@/lib/session";
+import { useToday } from "@/lib/use-today";
 
 export const meta = () =>
   pageMeta({
@@ -26,6 +28,7 @@ const messages: Record<string, string> = {
 
 export default function Login() {
   const [params] = useSearchParams();
+  const date = useToday();
   const message = messages[[...params.keys()][0] ?? ""];
 
   return (
@@ -42,7 +45,9 @@ export default function Login() {
             <DiscordIcon /> Log in with Discord
           </Button>
         </div>
-        <dl className="self-end">
+        {/* The world as it is lit right now. */}
+        <WorldMap date={date} hourUtc={date.getUTCHours() + date.getUTCMinutes() / 60} className="self-center" />
+        <dl className="grid gap-x-10 sm:grid-cols-3 lg:col-span-2">
           {[
             ["What AsyncFlow sees", "Your Discord name, avatar and the list of servers you are in."],
             ["What it cannot do", "Read your messages, or post as you."],

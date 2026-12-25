@@ -26,7 +26,8 @@ export function StandupDemo() {
         <Message from="AsyncFlow" time="Today at 9:00 AM">
           {asking ? (
             <form
-              className="mt-1"
+              key={stage}
+              className="mt-1 animate-rise"
               onSubmit={(event) => {
                 event.preventDefault();
                 setStage(stage + 1 < demo.questions.length ? stage + 1 : "done");
@@ -93,7 +94,7 @@ export function StandupDemo() {
       <div className="border-t border-canvas">
         <Channel name="# daily-standup" detail={`${demo.team} thread`}>
           {stage === "done" && (
-            <Message from="AsyncFlow" time="Just now">
+            <Message from="AsyncFlow" time="Just now" arriving>
               <ReportEmbed title={`${demo.team} Update`} name="You" questions={demo.questions} answers={answers} />
               <p className="mt-2 text-[13px] text-muted-foreground">
                 {blocker ? (
@@ -111,7 +112,7 @@ export function StandupDemo() {
             </Message>
           )}
           {stage === "skipped" && (
-            <Message from="AsyncFlow" time="Just now">
+            <Message from="AsyncFlow" time="Just now" arriving>
               <div className="mt-1.5 rounded-sm border-l-4 border-border bg-surface px-3.5 py-3 text-sm">
                 <p className="font-semibold text-foreground">{demo.team} Update (Skipped)</p>
                 <p>You skipped the standup today.</p>

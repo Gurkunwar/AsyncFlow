@@ -31,7 +31,7 @@ export function PollDemo() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-0 origin-left transition-transform duration-300 ease-out ${choice === i ? "bg-primary/35" : "bg-hover"}`}
+                      className={`absolute inset-0 origin-left transition-transform duration-700 ease-out ${choice === i ? "bg-primary/35" : "bg-hover"}`}
                       style={{ transform: `scaleX(${choice === null ? 0 : share / 100})` }}
                     />
                     <span className="relative mr-auto font-semibold text-foreground">{option.label}</span>
